@@ -62,7 +62,7 @@ DeltaTraitModifier : Modifier ::= MethodModifier;
 
 // Feature Configuration and Product Selection Language (CL/PSL)
 ProductLine ::= <Name> Feature* DeltaClause* ;
-Feature ::= <Name> AttrAssignment*;
+Feature ::= <Name> AttrAssignment* ;
 
 DeltaClause ::= Deltaspec AfterDeltaID:DeltaID* [FromAppCond:AppCond] [AppCond] ;
 

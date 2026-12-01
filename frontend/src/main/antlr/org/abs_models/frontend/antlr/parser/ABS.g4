@@ -400,8 +400,7 @@ productline_decl : 'productline' TYPE_IDENTIFIER ';'
         'features' feature (',' feature)* ';'
         delta_clause* ;
 
-feature : TYPE_IDENTIFIER (p='\'')? // allow writing feat' to refer to the
-                                    // intermediate feature "$feat"
+feature : TYPE_IDENTIFIER
         ('{' attr_assignment (',' attr_assignment)* '}')? ;
 
 delta_clause : 'delta' deltaspec after_condition? from_condition? when_condition? ';' ;

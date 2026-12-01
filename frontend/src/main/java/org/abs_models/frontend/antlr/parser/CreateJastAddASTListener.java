@@ -975,8 +975,7 @@ public class CreateJastAddASTListener extends ABSBaseListener {
     }
 
     @Override public void exitFeature(ABSParser.FeatureContext ctx) {
-        setV(ctx, new Feature((ctx.p == null ? "" : "$") + ctx.TYPE_IDENTIFIER().getText(),
-                              l(ctx.attr_assignment())));
+        setV(ctx, new Feature(ctx.TYPE_IDENTIFIER().getText(), l(ctx.attr_assignment())));
     }
 
     @Override public void exitAttr_assignment(ABSParser.Attr_assignmentContext ctx) {
