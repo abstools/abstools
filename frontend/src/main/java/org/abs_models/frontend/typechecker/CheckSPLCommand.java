@@ -241,8 +241,6 @@ public class CheckSPLCommand implements Callable<Void> {
             // map the solution to the product,
             // i.e. add attribute assignments to features
             for (String fname : solution.keySet()) {
-                if (fname.startsWith("$")) // ignore internal ChocoSolver variable
-                    continue;
                 if (fname.contains(".")) {
                     String[] parts = fname.split("\\.");
                     String fid = parts[0];

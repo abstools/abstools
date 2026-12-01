@@ -59,8 +59,6 @@ aspect ProductLineTypeAnalysis {
             // set Features
             List<Feature> flist = new List<Feature>();
             for (String fname : features.keySet()) {
-                if (fname.startsWith("$")) // internal ChocoSolver variable
-                    continue;
                 if (fname.contains(".")) // feature *attribute*
                     continue;
                 if (features.get(fname) == 1) { // only add *selected* features
