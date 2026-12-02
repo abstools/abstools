@@ -32,7 +32,7 @@ public class WeakValueHashMap<K, V> implements Map {
     private void expunge() {
         ValueEntry<K, V> entry;
         while ((entry = (ValueEntry<K, V>) queue.poll()) != null) {
-            map.remove(entry.key);
+            map.remove(entry.key, entry);
         }
     }
 
@@ -70,8 +70,8 @@ public class WeakValueHashMap<K, V> implements Map {
         expunge();
         return map.entrySet().stream()
             .map(Map.Entry::getValue)
-            .filter(e -> e != null)
             .map(e -> new AbstractMap.SimpleImmutableEntry<K, V>(e.key, e.get()))
+            .filter(e -> e.getValue() != null)
             .collect(Collectors.toUnmodifiableSet());
     }
 
@@ -79,8 +79,8 @@ public class WeakValueHashMap<K, V> implements Map {
         expunge();
         return map.entrySet().stream()
             .map(Map.Entry::getValue)
-            .filter(e -> e != null)
             .map(e -> e.get())
+            .filter(Objects::nonNull)
             .toList();
     }
 
