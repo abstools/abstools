@@ -529,11 +529,14 @@ aspect GenerateJavaDynamic_Core {
     public abstract void Guard.generateJavaGuardDynamic(PrintStream beforeAwaitStream, PrintStream stream);
 
     public void AndGuard.generateJavaGuardDynamic(PrintStream beforeAwaitStream, PrintStream stream) {
-        stream.print("new " + JavaBackendConstants.ANDGUARD + "(");
-        getLeft().generateJavaGuardDynamic(beforeAwaitStream, stream);
-        stream.print(",");
-        getRight().generateJavaGuardDynamic(beforeAwaitStream, stream);
-        stream.print(")");
+        stream.print("new " + JavaBackendConstants.ANDGUARD + "(java.util.List.of(");
+        String interp = "";
+        for (Guard g : getGuards()) {
+            stream.print(interp);
+            interp = ", ";
+            g.generateJavaGuardDynamic(beforeAwaitStream, stream);
+        }
+        stream.print("))");
     }
 
     public void ClaimGuard.generateJavaGuardDynamic(PrintStream beforeAwaitStream, PrintStream stream) {

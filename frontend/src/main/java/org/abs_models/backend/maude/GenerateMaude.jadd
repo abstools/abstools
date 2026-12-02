@@ -779,9 +779,13 @@ aspect GenerateMaude {
 
     public void AndGuard.generateMaude(PrintStream stream) {
         stream.print("\"&&\"( ");
-        getLeft().generateMaude(stream);
-        stream.print(":: ");
-        getRight().generateMaude(stream);
+        String interp = "";
+        for (Guard g : getGuards()) {
+            // untested
+            stream.print(interp);
+            interp = ":: ";
+            g.generateMaude(stream);
+        }
         stream.print(") ");
     }
 

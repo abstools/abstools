@@ -271,16 +271,16 @@ public class SimpleTaskScheduler implements TaskScheduler {
 
         private boolean registerAtThreads(ABSGuard g) {
             boolean wasAdded = false;
-            if (g instanceof ABSFutureGuard) {
-                ABSFutureGuard fg = (ABSFutureGuard) g;
+            if (g instanceof ABSFutureGuard fg) {
                 wasAdded = fg.fut.addWaitingThread(this);
                 logger.finest(executingTask + " was "+(wasAdded ? "" :"NOT ")+"added to " + fg.fut);
             } else if (g instanceof ABSDurationGuard) {
                 // XXX register in Runtime?  Have runtime have priority queue?
-            } else if (g instanceof ABSAndGuard) {
-                ABSAndGuard ag = (ABSAndGuard) g;
-                wasAdded = registerAtThreads(ag.getLeftGuard());
-                wasAdded |= registerAtThreads(ag.getRightGuard());
+            } else if (g instanceof ABSAndGuard ag) {
+                wasAdded = false;
+                for (ABSGuard ig : ag.getGuards()) {
+                    wasAdded |= registerAtThreads(ig);
+                }
             }
             return wasAdded;
         }

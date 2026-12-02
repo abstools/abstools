@@ -4,59 +4,56 @@
  */
 package org.abs_models.backend.java.lib.runtime;
 
+import java.util.*;
+import java.util.stream.Collectors;
+
 /**
  * A guard that composes two guards.  It is enabled whenever both its
  * constituent guards are enabled.
  */
 public class ABSAndGuard extends ABSGuard {
-    public final ABSGuard left;
-    public final ABSGuard right;
+    public final List<ABSGuard> guards;
 
-    public ABSAndGuard(COG cog, ABSGuard l, ABSGuard r) {
-        assert l.getCog() == cog && r.getCog() == cog : "Trying to assemble an AndGuard with guards on different cogs";
+    public ABSAndGuard(COG cog, List<ABSGuard> guards) {
+        assert guards.stream().allMatch(g -> g.getCog() == cog) : "Trying to assemble an AndGuard with guards on different cogs";
         super(cog);
-        left = l;
-        right = r;
+        this.guards = List.copyOf(guards); // make it unmodifiable
     }
 
     @Override
     public boolean staysTrue() {
-        return left.staysTrue() && right.staysTrue();
+        return guards.stream().allMatch(ABSGuard::staysTrue);
     }
 
     @Override
     public boolean isTrue() {
-        return left.isTrue() && right.isTrue();
+        return guards.stream().allMatch(ABSGuard::isTrue);
+    }
+
+    public List<ABSGuard> getGuards() {
+        return guards;
     }
 
     public String toString() {
-        return "ANDGuard " + left + " AND " + right;
-    }
-
-    public ABSGuard getLeftGuard() {
-        return left;
-    }
-
-    public ABSGuard getRightGuard() {
-        return right;
+        return "ANDGuard " + guards.stream().map(ABSGuard::toString).collect(Collectors.joining(" AND "));
     }
 
     public boolean await() {
         // We don't ourselves notify the cog about idleness; the nested guards
-        // will take care of it sequentially.  (I.e., we only call right.await
-        // after left.await is done.)
+        // will take care of it sequentially.
 
         // FIXME: this is wrong in general; if both guards are of type
         // DurationGuard, we need to unify their intervals, *not* execute them
         // sequentially.
-        boolean b = left.await();
-        boolean b2 = right.await();
-        return b && b2;
-
+        boolean result = true;
+        for (ABSGuard g : guards) {
+            result = result && g.await();
+        }
+        return result;
     }
 
     @Override
     public String toABSString() {
-        return left.toABSString() + " & " + right.toABSString();
+        return guards.stream().map(ABSGuard::toABSString).collect(Collectors.joining(" & "));
     }
 }

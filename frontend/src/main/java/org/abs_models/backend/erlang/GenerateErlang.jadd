@@ -1147,51 +1147,57 @@ aspect GenerateErlang {
     ecs.print(vars.toStack());
     ecs.print(")");
   }
-  public void AwaitStmt.generateErlangCode(CodeStream ecs,Vars vars){
+public void AwaitStmt.generateErlangCode(CodeStream ecs,Vars vars) {
     ByteArrayOutputStream out = new ByteArrayOutputStream();
     CodeStream after = new CodeStream(out, "");
     if(getGuard().hasPoll()){
         String fieldNames = getGuard().getFields().fields.stream()
-            .map(gf -> String.format("object:field_with_oid(%s, Oid)", gf.getName()))
-            .collect(Collectors.joining(", "));
-      getGuard().generateErlangCode(ecs,after,vars);
-      after.close();
-      ecs.println("cog:return_token(Cog,self(),{waiting_poll, get(vars), fun (Vars, OState) ->");
-      ecs.incIndent().println("put(this, OState),");
-      ecs.println("put(vars, Vars),");
-      ecs.pf("ReadSet=[%s],", fieldNames);
-      ecs.println("Result=try");
-      ecs.incIndent().pf("%s", out.toString(StandardCharsets.UTF_8));
-      ecs.decIndent().println("catch");
-      ecs.incIndent().println("_:Exception -> {crashed, Exception}");
-      ecs.println("%% Exception will be re-thrown manually below");
-      ecs.decIndent().println("end,");
-      ecs.println("erase(this),");
-      ecs.println("erase(vars),");
-      ecs.println("{Result, ReadSet}");
-      ecs.decIndent().println("end}, get(task_info), get(this)),");
-      ecs.pf("(fun Poll (Params=%s, Exception)->",vars.toParamList());
-      ecs.println("receive");
-      ecs.incIndent().println("{throw, E} -> Poll(Params, E);");
-      ecs.println("{token, OState} ->");
-      ecs.incIndent().println("put(this, OState),");
-      ecs.println("case Exception of none -> ok; _ -> throw(Exception) end;");
-      ecs.decIndent().println("{stop_world, _Sender} -> % only happens when stop_world and return_token cross");
-      ecs.incIndent().println("Poll(Params, Exception);");
-      ecs.decIndent().println("{get_references, Sender} ->");
-      ecs.incIndent().pf("cog:submit_references(Sender, gc:extract_references(%s)),", vars.toStack());
-      ecs.println("Poll(Params, Exception)");
-      ecs.decIndent().println("end end)");
-      ecs.decIndent().format("(%s, none)",vars.toParamList());
-      ecs.decIndent();
+                .map(gf -> String.format("object:field_with_oid(%s, Oid)", gf.getName()))
+                .collect(Collectors.joining(", "));
+        getGuard().generateErlangCode(ecs,after,vars);
+        after.close();
+        ecs.println("cog:return_token(Cog,self(),{waiting_poll, get(vars), fun (Vars, OState) ->");
+        ecs.incIndent().println("put(this, OState),");
+        ecs.println("put(vars, Vars),");
+        ecs.pf("ReadSet=[%s],", fieldNames);
+        ecs.println("Result=try");
+        ecs.incIndent().pf("%s", out.toString(StandardCharsets.UTF_8));
+        ecs.decIndent().println("catch");
+        ecs.incIndent().println("_:Exception -> {crashed, Exception}");
+        ecs.println("%% Exception will be re-thrown manually below");
+        ecs.decIndent().println("end,");
+        ecs.println("erase(this),");
+        ecs.println("erase(vars),");
+        ecs.println("{Result, ReadSet}");
+        ecs.decIndent().println("end}, get(task_info), get(this)),");
+        ecs.pf("(fun Poll (Params=%s, Exception)->",vars.toParamList());
+        ecs.println("receive");
+        ecs.incIndent().println("{throw, E} -> Poll(Params, E);");
+        ecs.println("{token, OState} ->");
+        ecs.incIndent().println("put(this, OState),");
+        ecs.println("case Exception of none -> ok; _ -> throw(Exception) end;");
+        ecs.decIndent().println("{stop_world, _Sender} -> % only happens when stop_world and return_token cross");
+        ecs.incIndent().println("Poll(Params, Exception);");
+        ecs.decIndent().println("{get_references, Sender} ->");
+        ecs.incIndent().pf("cog:submit_references(Sender, gc:extract_references(%s)),", vars.toStack());
+        ecs.println("Poll(Params, Exception)");
+        ecs.decIndent().println("end end)");
+        ecs.decIndent().format("(%s, none)",vars.toParamList());
+        ecs.decIndent();
     }
     else {
         getGuard().generateErlangCode(ecs,after,vars);
         after.close();
-        ecs.print("ok");      // FIXME: hotfix to handle extraneous comma
+        ecs.print("ok");      // kludge: handle extraneous comma
     }
-  }
+}
 
+  /*
+   * Guards can generate await code in two places: sequentially and
+   * blocking for monotonic guards, and inside a loop for
+   * non-monotonic guards.  The monotonic code goes into `preAwait`,
+   * the non-monotonic condition into `ecs`.
+   */
   public void Guard.generateErlangCode(CodeStream preAwait,CodeStream ecs,Vars vars){
     throw new NotImplementedYetException(this);
   }
@@ -1202,12 +1208,12 @@ aspect GenerateErlang {
   }
 
   public boolean Guard.hasPoll(){
-    throw new NotImplementedYetException(this);
+      throw new NotImplementedYetException(this);
   }
 
   @Override
-  public boolean AndGuard.hasPoll(){
-    return getLeft().hasPoll()||getRight().hasPoll();
+  public boolean AndGuard.hasPoll() {
+      return getGuards().stream().anyMatch(g -> g.hasPoll());
   }
 
   @Override
@@ -1226,11 +1232,13 @@ aspect GenerateErlang {
   }
 
   @Override
-  public void AndGuard.generateErlangCode(CodeStream preAwait,CodeStream ecs,Vars vars){
-    getLeft().generateErlangCode( preAwait, ecs, vars);
-    if(getLeft().hasPoll()&&getRight().hasPoll())
-      ecs.print(" andalso ");
-    getRight().generateErlangCode( preAwait, ecs, vars) ;
+  public void AndGuard.generateErlangCode(CodeStream preAwait,CodeStream ecs,Vars vars) {
+      String separator = "";
+      for (Guard g : getGuards()) {
+          if (g.hasPoll()) ecs.print(separator);
+          g.generateErlangCode(preAwait, ecs, vars); // note: writes to either preAwait or ecs
+          if (g.hasPoll()) separator = " andalso ";
+      }
   }
 
   @Override
@@ -1254,7 +1262,7 @@ aspect GenerateErlang {
 
   @Override
   public void ExpGuard.generateErlangCode(CodeStream preAwait,CodeStream ecs,Vars vars){
-    getPureExp().generateErlangCode(ecs,vars);
+      getPureExp().generateErlangCode(ecs,vars);
   }
 
   @Override

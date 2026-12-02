@@ -994,10 +994,12 @@ aspect GenerateProlog {
     //guards
     public void AndGuard.generateProlog(PrintStream s,ReachabilityInformation reachInfo) {
         s.print("andGuard(");
-        getLeft().generateProlog(s,reachInfo);
-        s.print(",");
-        getRight().generateProlog(s,reachInfo);
-        s.print(")");
+        String interp = "";
+        for (Guard g : getGuards()) {
+            s.print(interp);
+            interp = ",";
+            g.generateProlog(s, reachInfo);
+        }
     }
 
     public void ClaimGuard.generateProlog(PrintStream s,ReachabilityInformation reachInfo) {

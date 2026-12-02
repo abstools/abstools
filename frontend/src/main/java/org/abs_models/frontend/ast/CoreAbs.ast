@@ -160,7 +160,7 @@ VirtualStmt: SkipStmt;
 
 abstract Guard;
 ClaimGuard: Guard ::= Var:PureExp;
-AndGuard: Guard ::= Left:Guard Right:Guard;
+AndGuard: Guard ::= Guard*;
 //For boolean guards
 ExpGuard: Guard ::= PureExp ;
 // For time-delay guards (used in Maude timed simulation, otherwise always true)

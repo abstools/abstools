@@ -94,6 +94,28 @@ public class ConcurrencyTests extends SemanticTests {
     }
 
     @Test
+    public void threeFutureGuard() throws Exception {
+    assertEvalTrue("""
+        interface I {
+            Bool m();
+            Unit n();
+        }
+        class C implements I {
+            Unit n() { }
+            Bool m() { return True; }
+        }
+        {
+            Bool testresult = True;
+            I i = new local C();
+            Fut<Bool> f1 = i!m();
+            Fut<Bool> f2 = i!m();
+            Fut<Bool> f3 = i!m();
+            await f1? & f2? & f3?;
+        }
+        """);
+    }
+
+    @Test
     public void booleanGuard() throws Exception {
         assertEvalTrue(INTERFACE_I
                 + "class C implements I { Bool b = False; Unit n() { b = True; } Bool m() { await b; return b; } }"

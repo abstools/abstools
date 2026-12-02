@@ -48,7 +48,15 @@ aspect FutureResolvedAnalysis {
   eq AwaitStmt.getGuard().resolved_in() = resolved_in();
   inh BitVec<VarOrFieldDecl> Guard.resolved_in();
   syn BitVec<VarOrFieldDecl> Guard.resolved_out();
-  eq AndGuard.resolved_out() = getLeft().resolved_out().union(getRight().resolved_out());
+  eq AndGuard.resolved_out() {
+      BitVec<VarOrFieldDecl> result = getGuards().getChild(0).resolved_out();
+      for (Guard g : getGuards()) {
+          // yes the first guard unions with itself, but this is the
+          // fast path in BitVec::union
+          result = result.union(g.resolved_out());
+      }
+      return result;
+  }
   eq ClaimGuard.resolved_out() {
     BitVec<VarOrFieldDecl> in = resolved_in();
     PureExp e = getVar();

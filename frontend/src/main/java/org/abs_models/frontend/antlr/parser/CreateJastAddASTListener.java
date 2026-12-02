@@ -450,7 +450,20 @@ public class CreateJastAddASTListener extends ABSBaseListener {
         setV(ctx, new ExpGuard(v(ctx.e)));
     }
     @Override public void exitAndGuard(ABSParser.AndGuardContext ctx) {
-        setV(ctx, new AndGuard(v(ctx.l), v(ctx.r)));
+        Guard l = v(ctx.l);
+        Guard r = v(ctx.r);
+        List<Guard> content = new List<>();
+        if (l instanceof AndGuard al) {
+            content.addAll(al.getGuardList());
+        } else {
+            content.add(l);
+        }
+        if (r instanceof AndGuard ar) {
+            content.addAll(ar.getGuardList());
+        } else {
+            content.add(r);
+        }
+        setV(ctx, new AndGuard(content));
     }
     @Override public void exitSuspendStmt(ABSParser.SuspendStmtContext ctx) {
         setV(ctx, new SuspendStmt(v(ctx.annotations())));
