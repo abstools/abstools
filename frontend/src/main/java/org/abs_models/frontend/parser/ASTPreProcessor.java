@@ -98,11 +98,15 @@ public class ASTPreProcessor {
      * - Add "extends Object" for interfaces that don’t extend any interface
      * - Add default "throw PatternMatchFailException" behavior to case
      *   statements
+     * - Normalize await conjunctions: one duration, futures, one boolean guard
      *
      * @argument unit - the CompilationUnit to preprocess
      * @return the same object as passed in the argument unit
      */
     public CompilationUnit preprocess(CompilationUnit unit) {
+        for (AwaitStmt await : unit.findChildren(AwaitStmt.class)) {
+            normalizeAwaitGuard(await);
+        }
         for (ModuleDecl d : unit.getModuleDecls()) {
             preprocess(d);
         }
@@ -162,6 +166,42 @@ public class ASTPreProcessor {
                 }
             }
         }
+    }
+
+    /**
+     * Duration bounds are evaluated by the backend at runtime.  Construct the
+     * componentwise maximum here so that a conjunction starts only one timer,
+     * before any future waits.  Boolean conditions remain together at the end
+     * because, unlike resolved local futures, they are not monotonic.
+     */
+    private void normalizeAwaitGuard(AwaitStmt await) {
+        if (!(await.getGuardNoTransform() instanceof AndGuard conjunction)) return;
+
+        PureExp min = null;
+        PureExp max = null;
+        PureExp condition = null;
+        List<Guard> guards = new List<>();
+        for (Guard guard : conjunction.getGuardsNoTransform()) {
+            if (guard instanceof DurationGuard duration) {
+                PureExp lower = duration.getMinNoTransform().treeCopyNoTransform();
+                PureExp upper = duration.getMaxNoTransform().treeCopyNoTransform();
+                min = min == null ? lower : new FnApp("ABS.StdLib.max", new List<>(min, lower));
+                max = max == null ? upper : new FnApp("ABS.StdLib.max", new List<>(max, upper));
+            } else if (guard instanceof ExpGuard expression) {
+                PureExp next = expression.getPureExpNoTransform().treeCopyNoTransform();
+                condition = condition == null ? next : new AndBoolExp(condition, next);
+            } else {
+                guards.add(guard.treeCopyNoTransform());
+            }
+        }
+        List<Guard> ordered = new List<>();
+        if (min != null) ordered.add(new DurationGuard(min, max));
+        ordered.addAll(guards);
+        if (condition != null) ordered.add(new ExpGuard(condition));
+        Guard normalized = ordered.getNumChildNoTransform() == 1
+            ? ordered.getChildNoTransform(0) : new AndGuard(ordered);
+        normalized.setPositionFromNode(conjunction);
+        await.setGuard(normalized);
     }
 
     private void createCaseStmtDefaultBranchesForChildren(ASTNode<?> n) {
