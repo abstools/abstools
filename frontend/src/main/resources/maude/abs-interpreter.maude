@@ -244,6 +244,9 @@ fmod ABS-DATA-INT is
   eq fparams("%") = 'I1, 'I2 .
   eq fdefn("%") = $builtin("%") .
 
+  eq fparams("ABS.StdLib.max") = 'I1, 'I2 .
+  eq fdefn("ABS.StdLib.max") = $builtin("max") .
+
   *** eq "**" ("num"[I] :: "num"[I']) = "num"[I ^ I'] .
   *** eq "real_of_int" ("int"[I]) = "float"[float(I)] .
 
@@ -1122,6 +1125,8 @@ mod ABS-EVAL is
   eq eval($builtin("<="), S, CN, MAC) = ((S['I1] == S['I2]) or-else dataLessThan(S['I1], S['I2])) asAbsBool .
   eq eval($builtin(">"), S, CN, MAC) = dataLessThan(S['I2], S['I1]) asAbsBool .
   eq eval($builtin(">="), S, CN, MAC) = ((S['I1] == S['I2]) or-else dataLessThan(S['I2], S['I1])) asAbsBool .
+  eq eval($builtin("max"), S, CN, MAC) =
+    if dataLessThan(S['I1], S['I2]) then S['I2] else S['I1] fi .
 
   *** ABS-DATA-FLOAT
   ceq eval($builtin("--"), S, CN, MAC) = "float"[ - I:Float ]

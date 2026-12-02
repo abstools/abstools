@@ -778,15 +778,18 @@ aspect GenerateMaude {
     }
 
     public void AndGuard.generateMaude(PrintStream stream) {
-        stream.print("\"&&\"( ");
-        String interp = "";
-        for (Guard g : getGuards()) {
-            // untested
-            stream.print(interp);
-            interp = ":: ";
-            g.generateMaude(stream);
+        // The AST has a flat list, but the interpreter's && is binary.
+        if (getNumGuard() == 0) {
+            stream.print("\"ABS.StdLib.True\"[emp]");
+            return;
         }
-        stream.print(") ");
+        for (int i = 0; i < getNumGuard() - 1; i++) {
+            stream.print("\"&&\"( ");
+            getGuard(i).generateMaude(stream);
+            stream.print(":: ");
+        }
+        getGuard(getNumGuard() - 1).generateMaude(stream);
+        for (int i = 0; i < getNumGuard() - 1; i++) stream.print(") ");
     }
 
     public void ExpGuard.generateMaude(PrintStream stream) {
