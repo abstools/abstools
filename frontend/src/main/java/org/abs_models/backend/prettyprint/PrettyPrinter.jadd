@@ -340,9 +340,12 @@ aspect doPrettyPrinter {
     }
 
     public void AndGuard.doPrettyPrint(PrintWriter stream, ABSFormatter formatter) {
-        getLeft().doPrettyPrint(stream, formatter);
-        stream.print(" & ");
-        getRight().doPrettyPrint(stream, formatter);
+        String interp = "";
+        for (Guard g : getGuards()) {
+            stream.print(interp);
+            interp = " & ";
+            g.doPrettyPrint(stream, formatter);
+        }
     }
 
     public void ClaimGuard.doPrettyPrint(PrintWriter stream, ABSFormatter formatter) {

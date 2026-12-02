@@ -42,8 +42,8 @@ aspect FieldUsage {
         return new FieldUseInfo(fui.merge(getVar()));
     }
     eq AndGuard.getFields(FieldUseInfo fui) {
-        fui.merge(getLeft());
-        return new FieldUseInfo(fui.merge(getRight()));
+        getGuards().forEach(g -> fui.merge(g));
+        return new FieldUseInfo(fui);
     }
     eq ExpGuard.getFields(FieldUseInfo fui) {
         return new FieldUseInfo(fui.merge(getPureExp()));

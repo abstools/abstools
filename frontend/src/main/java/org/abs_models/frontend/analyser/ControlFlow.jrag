@@ -506,7 +506,7 @@ aspect ControlFlow {
 
 	syn boolean Guard.canThrow() = true;
 
-	eq AndGuard.canThrow() = getLeft().canThrow() || getRight().canThrow();
+	eq AndGuard.canThrow() = getGuards().stream().anyMatch(Guard::canThrow);
 
 	eq ClaimGuard.canThrow() = false;
 

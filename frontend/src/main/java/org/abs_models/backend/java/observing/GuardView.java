@@ -4,6 +4,8 @@
  */
 package org.abs_models.backend.java.observing;
 
+import java.util.List;
+
 import org.apfloat.Aprational;
 
 public interface GuardView {
@@ -33,16 +35,10 @@ public interface GuardView {
     boolean isAndGuard();
 
     /**
-     * Return the left contained guard of an AndGuard.  Only call this method
+     * Return the contained guards of an AndGuard.  Only call this method
      * if `isAndGuard` returns true.
      */
-    GuardView getLeftGuardView();
-
-    /**
-     * Return the right contained guard of an AndGuard.  Only call this method
-     * if `isAndGuard` returns true.
-     */
-    GuardView getRightGuardView();
+    List<GuardView> getGuardViews();
 
     /**
      * Return the contained future of a FutureGuard.  Only call this method if

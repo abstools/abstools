@@ -4,6 +4,8 @@
  */
 package org.abs_models.backend.java.lib.runtime;
 
+import java.util.List;
+
 import org.abs_models.backend.java.observing.FutView;
 import org.abs_models.backend.java.observing.GuardView;
 
@@ -106,17 +108,11 @@ public abstract class ABSGuard implements GuardView {
         return this instanceof ABSAndGuard;
     }
 
-    public GuardView getLeftGuardView() {
+    public List<GuardView> getGuardViews() {
         if (this instanceof ABSAndGuard andGuard) {
-            return andGuard.getLeftGuard().getView();
-        } else {
-            return null;
-        }
-    }
-
-    public GuardView getRightGuardView() {
-        if (this instanceof ABSAndGuard andGuard) {
-            return andGuard.getRightGuard().getView();
+            return andGuard.getGuards().stream()
+                    .map(ABSGuard::getView)
+                    .toList();
         } else {
             return null;
         }

@@ -576,11 +576,14 @@ aspect GenerateJava {
     public abstract void Guard.generateJavaGuard(PrintStream beforeAwaitStream, PrintStream stream);
 
     public void AndGuard.generateJavaGuard(PrintStream beforeAwaitStream, PrintStream stream) {
-        stream.print("new " + JavaBackendConstants.ANDGUARD + "(__cog, ");
-        getLeft().generateJavaGuard(beforeAwaitStream, stream);
-        stream.print(",");
-        getRight().generateJavaGuard(beforeAwaitStream, stream);
-        stream.print(")");
+        stream.print("new " + JavaBackendConstants.ANDGUARD + "(__cog, java.util.List.of(");
+        String interp = "";
+        for (Guard g : getGuards()) {
+            stream.print(interp);
+            interp = ", ";
+            g.generateJavaGuard(beforeAwaitStream, stream);
+        }
+        stream.print("))");
     }
 
     public void ClaimGuard.generateJavaGuard(PrintStream beforeAwaitStream, PrintStream stream) {

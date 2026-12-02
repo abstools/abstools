@@ -823,8 +823,9 @@ aspect TypeChecker {
     // GUARDS
     public abstract void Guard.typeCheck(SemanticConditionList e);
     public void AndGuard.typeCheck(SemanticConditionList e) {
-        getLeft().typeCheck(e);
-        getRight().typeCheck(e);
+        for (Guard g : getGuards()) {
+            g.typeCheck(e);
+        }
     }
 
     public void ClaimGuard.typeCheck(SemanticConditionList e) {
