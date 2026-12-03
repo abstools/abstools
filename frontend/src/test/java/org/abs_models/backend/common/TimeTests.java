@@ -207,4 +207,81 @@ public class TimeTests extends SemanticTests {
         """);
     }
 
+    @Test
+    public void merge_expression_guards() throws Exception {
+        Assumptions.assumeFalse(driver.getBackendName() == BackendTestDriver.BackendName.JAVA); // remove this line when bug 484 is fixed
+        Assumptions.assumeTrue(driver.supportsTimedAbs(), "Only meaningful with Timed ABS support");
+        // Checks that expression guards are not evaluted one after
+        // the other.
+        assertEvalTrue("""
+        interface I {
+            Unit setFlag1(Bool val);
+            Unit setFlag2(Bool val);
+            Unit m();
+            Time getTime();
+        }
+
+        class C implements I {
+            Time t = now();
+            Bool flag1 = False;
+            Bool flag2 = False;
+            Unit setFlag1(Bool val) { flag1 = val; }
+            Unit setFlag2(Bool val) { flag2 = val; }
+            Unit m() {
+                await flag1 & flag2;
+                t = now();
+            }
+            Time getTime() { return t; }
+        }
+
+        {
+            I o = new C();
+            o!m();
+            await o!setFlag1(True);
+            await duration(1);
+            await o!setFlag1(False);
+            await o!setFlag2(True);
+            await duration(1);
+            await o!setFlag1(True);
+            await duration(1);
+            Time t = await o!getTime();
+            Bool testresult = t == Time(2);
+        }
+        """);
+
+    }
+
+    @Test
+    public void bug484() throws Exception {
+        Assumptions.assumeFalse(driver.getBackendName() == BackendTestDriver.BackendName.JAVA); // remove this line when bug 484 is fixed
+        Assumptions.assumeTrue(driver.supportsTimedAbs(), "Only meaningful with Timed ABS support");
+        assertEvalTrue("""
+        interface I {
+            Unit setFlag(Bool val);
+            Unit m();
+            Time getTime();
+        }
+
+        class C implements I {
+            Time t = now();
+            Bool flag = False;
+            Unit setFlag(Bool val) { flag = val; }
+            Unit m() {
+                await flag;
+                t = now();
+            }
+            Time getTime() { return t; }
+        }
+
+        {
+            I o = new C();
+            o!m();
+            await o!setFlag(True);
+            await duration(1);
+            Time t = await o!getTime();
+            Bool testresult = t == Time(0);
+        }
+        """);
+    }
+
 }
