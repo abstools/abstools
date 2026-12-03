@@ -298,13 +298,19 @@ interpreted the same as ``await duration(x, x)``.
    *DurationGuard* ::=   ``duration`` ``(`` *PureExp* [ ``,`` *PureExp* ] ``)``
    ===================   ==================
 
+A subtle difference between ``duration`` and ``await duration`` is
+that in the latter case, the suspended process becomes *eligible* for
+scheduling after the specified time, but there is no guarantee that it
+will actually be scheduled at that point.  This means that more time
+might pass than expressed in the ``await duration`` guard!
 
-.. note:: A subtle difference between ``duration`` and ``await
-          duration`` is that in the latter case, the suspended process
-          becomes eligible for scheduling after the specified time,
-          but there is no guarantee that it will actually be scheduled
-          at that point.  This means that more time might pass than
-          expressed in the ``await duration`` guard!
+When awaiting multiple guards by combining them with the ``&``
+operator, all of them need to be true for the process to be runnable.
+Awaiting for multiple duration guards behaves as if waiting for a
+single duration guard that has the maximum lower and upper bounds over
+all guards.  Since each duration guard only guarantees that the
+process will run *no earlier than* its lower bound, using the maximum
+guarantees that all guard conditions are met.
 
 Example::
 

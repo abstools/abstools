@@ -1,0 +1,69 @@
+import java.util.Map;
+import java.util.HashMap;
+import java.util.Set;
+import java.util.HashSet;
+
+aspect AndGuardNormalizer {
+
+    public void Model.normalizeAndGuards() {
+        for (AndGuard g : findChildren(AndGuard.class)) {
+            g.normalize();
+        }
+    }
+
+    /**
+     * Normalize the guards of this conjunctive guard.  Note that this
+     * step is necessary to implement conjunctions of guards properly.
+     *
+     * <li> merge all duration guards into one, merge upper and lower
+     *  limit via `max`, move it into first position
+     *
+     * <li> merge all expression guards, merge conditions via Boolean
+     *  and, move it into last position
+     *
+     * <li> collect future guards, have them be in the middle
+     */
+    public void AndGuard.normalize() {
+        PureExp min = null;
+        PureExp max = null;
+        PureExp condition = null;
+        List<Guard> futureGuards = new List<>();
+        List<Guard> orderedGuards = new List<>();
+        for (Guard guard : getGuards()) {
+            if (guard instanceof DurationGuard) {
+                // Note: max for both minimum and maximum because the
+                // semantics of "await duration" doesn't guarantee
+                // exact wake times, only "not before this time".
+                DurationGuard dg = (DurationGuard)guard;
+                if (min == null) min = dg.getMin();
+                else min = new IfExp(new GTExp(min.treeCopy(), dg.getMin().treeCopy()), min, dg.getMin());
+                if (max == null) max = dg.getMax();
+                else max = new IfExp(new GTExp(max.treeCopy(), dg.getMax().treeCopy()), max, dg.getMax());
+            } else if (guard instanceof ExpGuard) {
+                ExpGuard eg = (ExpGuard)guard;
+                if (condition == null) condition = eg.getPureExp();
+                else condition = new AndBoolExp(condition, eg.getPureExp());
+            } else {
+                futureGuards.add(guard);
+            }
+        }
+        if (min != null && max != null) {
+            orderedGuards.add(new DurationGuard(min, max));
+        }
+        orderedGuards.addAll(futureGuards);
+        if (condition != null) {
+            orderedGuards.add(new ExpGuard(condition));
+        }
+        setGuardList(orderedGuards);
+        flushTreeCache();
+    }
+
+    rewrite AndGuard {
+        when (getGuards().getNumChild() == 1)
+        to Guard getGuards().getChild(0);
+    }
+}
+
+// Local Variables:
+// mode: java
+// End:
