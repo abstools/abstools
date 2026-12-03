@@ -71,4 +71,31 @@ public class WeakValueHashMapTest {
         assertTrue(current.enqueue());
         assertTrue(map.isEmpty());
     }
+    @Test public void explicitNullIsDistinctFromClearedReference() throws Exception {
+        WeakValueHashMap<String, Object> map = new WeakValueHashMap<>();
+        Object live = new Object();
+        map.put("live", live);
+        map.put("nullvalue", null);
+        map.put("cleared", new Object());
+        reference(map, "cleared").clear();
+        assertEquals(2, map.values().size());
+        assertTrue(map.values().contains(null));
+        assertTrue(map.containsValue(null));
+        assertTrue(map.entrySet().contains(new java.util.AbstractMap.SimpleImmutableEntry<>("nullvalue", null)));
+        assertFalse(map.entrySet().contains(new java.util.AbstractMap.SimpleImmutableEntry<>("cleared", null)));
+        assertSame(live, map.get("live"));
+    }
+
+    @Test public void staleQueuedReferenceCannotRemoveExplicitNullReplacement() throws Exception {
+        WeakValueHashMap<String, Object> map = new WeakValueHashMap<>();
+        Object live = new Object();
+        map.put("key", live);
+        Reference<?> old = reference(map, "key");
+        map.put("key", null);
+        old.clear();
+        assertTrue(old.enqueue());
+        assertTrue(map.containsKey("key"));
+        assertTrue(map.containsValue(null));
+        assertEquals(1, map.values().size());
+    }
 }
