@@ -246,6 +246,7 @@ public class Main {
         m.expandPartialFunctions();
         m.expandForeachLoops();
         m.expandAwaitAsyncCalls();
+        m.normalizeAndGuards();
 
         if (arguments.product != null) {
             // apply deltas that correspond to arguments.productproduct

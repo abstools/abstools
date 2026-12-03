@@ -125,6 +125,7 @@ public class ABSTest {
                         p.expandPartialFunctions();
                         p.expandForeachLoops();
                         p.expandAwaitAsyncCalls();
+                        p.normalizeAndGuards();
                         if (isSet(WITH_LOC_INF, config)) {
                             LocationTypeExtension lte = new LocationTypeExtension(p);
                             p.registerTypeSystemExtension(lte);

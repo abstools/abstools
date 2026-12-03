@@ -171,4 +171,42 @@ public class TimeTests extends SemanticTests {
             }
             """);
     }
+
+    @Test
+    public void merge_duration_guards() throws Exception {
+        Assume.assumeTrue("Only meaningful with Timed ABS support", driver.supportsTimedAbs());
+        // Checks that multiple duration guards are merged instead of
+        // being awaited sequentially.
+        assertEvalTrue("""
+        {
+            println(`Time at start: $now()$`);
+            await duration(1) & duration(5);
+            println(`Time after await: $now()$`);
+            Bool testresult = timeValue(now()) == 5;
+            println(`testresult: $testresult$`);
+        }
+        """);
+    }
+
+    @Test
+    public void reorder_guards() throws Exception {
+        Assume.assumeTrue("Only meaningful with Timed ABS support", driver.supportsTimedAbs());
+        // Checks that we don't block on a future before exhausting
+        // duration guards.
+        assertEvalTrue("""
+        interface I { Unit m(); }
+
+        class C implements I {
+            Unit m() { await duration(5); }
+        }
+
+        {
+            I o = new C();
+            Fut<Unit> f = o!m();
+            await f? & duration(3);
+            Bool testresult = now() == Time(5);
+        }
+        """);
+    }
+
 }
