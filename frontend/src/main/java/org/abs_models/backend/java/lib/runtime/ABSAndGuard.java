@@ -39,12 +39,11 @@ public class ABSAndGuard extends ABSGuard {
     }
 
     public boolean await() {
-        // We don't ourselves notify the cog about idleness; the nested guards
-        // will take care of it sequentially.
+        // We don't ourselves notify the cog about idleness; the
+        // nested guards will take care of it sequentially.  We rely
+        // on the guards being ordered sensibly (duration guard first,
+        // then future guards, then expression guard).
 
-        // FIXME: this is wrong in general; if both guards are of type
-        // DurationGuard, we need to unify their intervals, *not* execute them
-        // sequentially.
         boolean result = true;
         for (ABSGuard g : guards) {
             result = result && g.await();
