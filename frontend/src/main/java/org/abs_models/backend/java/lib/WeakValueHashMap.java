@@ -4,6 +4,7 @@ import java.lang.ref.ReferenceQueue;
 import java.lang.ref.WeakReference;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * A hashmap with weak values.
@@ -20,9 +21,11 @@ public class WeakValueHashMap<K, V> implements Map {
         // can remove the map entry when `value` gets
         // garbage-collected
         final K key;
+        final boolean explicitNull;
         ValueEntry(K key, V value, ReferenceQueue<V> queue) {
             super(value, queue);
             this.key = key;
+            this.explicitNull = value == null;
         }
     }
 
@@ -32,7 +35,7 @@ public class WeakValueHashMap<K, V> implements Map {
     private void expunge() {
         ValueEntry<K, V> entry;
         while ((entry = (ValueEntry<K, V>) queue.poll()) != null) {
-            map.remove(entry.key);
+            map.remove(entry.key, entry);
         }
     }
 
@@ -70,17 +73,23 @@ public class WeakValueHashMap<K, V> implements Map {
         expunge();
         return map.entrySet().stream()
             .map(Map.Entry::getValue)
-            .filter(e -> e != null)
-            .map(e -> new AbstractMap.SimpleImmutableEntry<K, V>(e.key, e.get()))
+            .map(e -> {
+                V value = e.get();
+                return value != null || e.explicitNull
+                    ? new AbstractMap.SimpleImmutableEntry<K, V>(e.key, value) : null;
+            })
+            .filter(Objects::nonNull)
             .collect(Collectors.toUnmodifiableSet());
     }
 
     public Collection<V> values() {
         expunge();
-        return map.entrySet().stream()
-            .map(Map.Entry::getValue)
-            .filter(e -> e != null)
-            .map(e -> e.get())
+        return map.values().stream()
+            .flatMap(e -> {
+                V value = e.get();
+                return value != null || e.explicitNull
+                    ? Stream.of(value) : Stream.empty();
+            })
             .toList();
     }
 
