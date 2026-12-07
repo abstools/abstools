@@ -595,12 +595,12 @@ aspect GenerateErlang {
 
   @Override
   public void IntLiteral.generateErlangCode(CodeStream ecs,Vars vars) {
-    ecs.print( getContent());
+      ecs.print( getContent().toString() );
   }
 
   @Override
   public void FloatLiteral.generateErlangCode(CodeStream ecs,Vars vars) {
-    ecs.print( getContent());
+      ecs.print( getContent().toString());
   }
 
   @Override

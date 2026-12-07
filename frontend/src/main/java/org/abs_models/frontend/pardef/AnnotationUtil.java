@@ -13,6 +13,7 @@ import org.abs_models.frontend.ast.TypeUse;
 import org.abs_models.frontend.ast.TypedAnnotation;
 import org.abs_models.frontend.ast.UnresolvedTypeUse;
 import java.util.Objects;
+import java.math.BigInteger;
 
 public final class AnnotationUtil {
 
@@ -32,7 +33,7 @@ public final class AnnotationUtil {
     }
 
     public static void annotateExpansion(FunctionDecl expansion, int expansionId) {
-        IntLiteral indexLiteral = new IntLiteral(Integer.toString(expansionId));
+        IntLiteral indexLiteral = new IntLiteral(BigInteger.valueOf(expansionId));
         Annotation annotation = new TypedAnnotation(indexLiteral, expansionType());
         expansion.addAnnotation(annotation);
     }
@@ -75,10 +76,9 @@ public final class AnnotationUtil {
             return -1;
         }
         PureExp value = annotation.getValue();
-        if (value instanceof IntLiteral) {
-            IntLiteral intValue = (IntLiteral) value;
+        if (value instanceof IntLiteral intValue) {
             try {
-                int result = Integer.parseInt(intValue.getContent());
+                int result = intValue.getContent().intValue();
                 return result < 0 ? -1 : result;
             } catch (NumberFormatException e) {
                 return -1;
@@ -113,7 +113,7 @@ public final class AnnotationUtil {
                                          TypeIdUse annotationType,
                                          int expansionId)
     {
-        IntLiteral indexLiteral = new IntLiteral(Integer.toString(expansionId));
+        IntLiteral indexLiteral = new IntLiteral(BigInteger.valueOf(expansionId));
         Annotation toAdd = getAnnotation(annotations, annotationType);
 
         if (toAdd == null) {

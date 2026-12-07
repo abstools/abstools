@@ -91,7 +91,7 @@ aspect ForeachExpander {
 
             // (3)
             if (hasIndexVar()) {
-                VarDeclStmt indexvarstmt = new VarDeclStmt(new List(), new VarDecl(getIndexVar().getName(), getModel().getIntType().toUse(), new Opt(new IntLiteral("0"))));
+                VarDeclStmt indexvarstmt = new VarDeclStmt(new List(), new VarDecl(getIndexVar().getName(), getModel().getIntType().toUse(), new Opt(new IntLiteral(BigInteger.ZERO))));
                 result.addStmt(indexvarstmt);
             }
 
@@ -127,7 +127,7 @@ aspect ForeachExpander {
                 AssignStmt indexincstmt = new AssignStmt(new List(),
                                                          new VarUse(getIndexVar().getName()),
                                                          new AddAddExp(new VarUse(getIndexVar().getName()),
-                                                                       new IntLiteral("1")));
+                                                                       new IntLiteral(BigInteger.ONE)));
                 whilebody.addStmt(indexincstmt);
             }
         }

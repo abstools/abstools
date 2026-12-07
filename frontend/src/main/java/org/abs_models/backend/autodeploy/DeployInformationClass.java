@@ -55,13 +55,13 @@ public class DeployInformationClass {
 
       if(((DataConstructorExp)el).getDataConstructor().getName().equals("Cost")) {
         String name = ((StringLiteral) ((DataConstructorExp) el).getParam(0)).getContent();
-        int cost = Integer.parseInt(((IntLiteral) ((DataConstructorExp) el).getParam(1)).getContent());
+        int cost = ((IntLiteral) ((DataConstructorExp) el).getParam(1)).getContent().intValue();
         info.addCost(name, cost);
 
         System.out.println("  Annotation is Cost(\"" + name + "\", " + cost + ")");
 
       } else if(((DataConstructorExp)el).getDataConstructor().getName().equals("MaxUse")) {
-        int arity = Integer.parseInt(((IntLiteral) ((DataConstructorExp) el).getParam(0)).getContent());
+        int arity = ((IntLiteral) ((DataConstructorExp) el).getParam(0)).getContent().intValue();
         info.setProvide(arity);
 
         System.out.println("  Annotation is MaxUse("  + arity + ")");
@@ -83,7 +83,7 @@ public class DeployInformationClass {
           System.out.println("  Annotation is Req(\"" + param + "\")");
 
         } else if(((DataConstructorExp)spec).getDataConstructor().getName().equals("List")) {
-          int arity = Integer.parseInt(((IntLiteral) ((DataConstructorExp) spec).getParam(0)).getContent());
+          int arity = ((IntLiteral) ((DataConstructorExp) spec).getParam(0)).getContent().intValue();
           info.addList(param, arity);
 
           System.out.println("  Annotation is List(\"" + port + "\", " + arity + ")");

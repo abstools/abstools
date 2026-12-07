@@ -1007,23 +1007,28 @@ aspect GenerateJava {
     }
 
     public void IntLiteral.generateJava(PrintStream stream) {
-        // Long.MAX_VALUE = 9223372036854775807L
-        boolean needsFromString = getContent().length() > 18;
-        boolean isZero = getContent().equals("0");
-        boolean isOne = getContent().equals("1");
-        if (isZero) {
+        if (getContent().equals(BigInteger.ZERO)) {
             stream.print(Apint.class.getName() + ".ZERO");
-        } else if (isOne) {
+        } else if (getContent().equals(BigInteger.ONE)) {
             stream.print(Apint.class.getName() + ".ONE");
         } else {
+            boolean needsFromString;
+            long content;
+            try {
+                content = getContent().longValueExact();
+                needsFromString = false;
+            } catch (ArithmeticException e) {
+                content = -1;   // unused
+                needsFromString = true;
+            }
             stream.print("new " + Apint.class.getName());
             if (needsFromString) {
                 stream.print("(\"");
-                stream.print(getContent());
+                stream.print(getContent().toString());
                 stream.print("\")");
             } else  {
                 stream.print("(");
-                stream.print(getContent());
+                stream.print(content);
                 stream.print("L)");
             }
         }
