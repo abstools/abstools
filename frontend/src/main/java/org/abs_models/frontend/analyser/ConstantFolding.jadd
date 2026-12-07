@@ -66,6 +66,98 @@ aspect ConstantFolding {
                                          - (((FloatLiteral)getRight()).getContent()));
     }
 
+    rewrite NegExp {
+        when (getOperand().isConstant()
+              && getOperand().getType().isBoolType())
+        to BoolLiteral new BoolLiteral(((BoolLiteral)getOperand()).getContent() ? Boolean.FALSE : Boolean.TRUE);
+    }
+
+    rewrite AndBoolExp {
+        when (getLeft().isConstant() && getRight().isConstant()
+              && getLeft().getType().isBoolType() && getRight().getType().isBoolType())
+        to BoolLiteral new BoolLiteral(((BoolLiteral)getLeft()).getContent() ? ((BoolLiteral)getRight()).getContent() : Boolean.FALSE);
+    }
+
+    rewrite OrBoolExp {
+        when (getLeft().isConstant() && getRight().isConstant()
+              && getLeft().getType().isBoolType() && getRight().getType().isBoolType())
+        to BoolLiteral new BoolLiteral(((BoolLiteral)getLeft()).getContent() ? Boolean.TRUE : ((BoolLiteral)getRight()).getContent());
+    }
+
+    rewrite IfExp {
+        when (getCondExp().isConstant()
+              && getCondExp().getType().isBoolType())
+        to PureExp ((BoolLiteral)getCondExp()).getContent()
+            ? getThenExp()
+            : getElseExp();
+    }
+
+    rewrite LTExp {
+        when (getLeft().isConstant() && getRight().isConstant()
+              && getLeft().getType().isIntType() && getRight().getType().isIntType())
+        to BoolLiteral ((IntLiteral)getLeft()).getContent().compareTo(((IntLiteral)getRight()).getContent()) < 0
+            ? new BoolLiteral(Boolean.TRUE) : new BoolLiteral(Boolean.FALSE);
+        when (getLeft().isConstant() && getRight().isConstant()
+              && getLeft().getType().isFloatType() && getRight().getType().isFloatType())
+        to BoolLiteral ((FloatLiteral)getLeft()).getContent().compareTo(((FloatLiteral)getRight()).getContent()) < 0
+            ? new BoolLiteral(Boolean.TRUE) : new BoolLiteral(Boolean.FALSE);
+    }
+
+    rewrite GTExp {
+        when (getLeft().isConstant() && getRight().isConstant()
+              && getLeft().getType().isIntType() && getRight().getType().isIntType())
+        to BoolLiteral ((IntLiteral)getLeft()).getContent().compareTo(((IntLiteral)getRight()).getContent()) > 0
+            ? new BoolLiteral(Boolean.TRUE) : new BoolLiteral(Boolean.FALSE);
+        when (getLeft().isConstant() && getRight().isConstant()
+              && getLeft().getType().isFloatType() && getRight().getType().isFloatType())
+        to BoolLiteral ((FloatLiteral)getLeft()).getContent().compareTo(((FloatLiteral)getRight()).getContent()) > 0
+            ? new BoolLiteral(Boolean.TRUE) : new BoolLiteral(Boolean.FALSE);
+    }
+
+    rewrite LTEQExp {
+        when (getLeft().isConstant() && getRight().isConstant()
+              && getLeft().getType().isIntType() && getRight().getType().isIntType())
+        to BoolLiteral ((IntLiteral)getLeft()).getContent().compareTo(((IntLiteral)getRight()).getContent()) <= 0
+            ? new BoolLiteral(Boolean.TRUE) : new BoolLiteral(Boolean.FALSE);
+        when (getLeft().isConstant() && getRight().isConstant()
+              && getLeft().getType().isFloatType() && getRight().getType().isFloatType())
+        to BoolLiteral ((FloatLiteral)getLeft()).getContent().compareTo(((FloatLiteral)getRight()).getContent()) <= 0
+            ? new BoolLiteral(Boolean.TRUE) : new BoolLiteral(Boolean.FALSE);
+    }
+
+    rewrite GTEQExp {
+        when (getLeft().isConstant() && getRight().isConstant()
+              && getLeft().getType().isIntType() && getRight().getType().isIntType())
+        to BoolLiteral ((IntLiteral)getLeft()).getContent().compareTo(((IntLiteral)getRight()).getContent()) >= 0
+            ? new BoolLiteral(Boolean.TRUE) : new BoolLiteral(Boolean.FALSE);
+        when (getLeft().isConstant() && getRight().isConstant()
+              && getLeft().getType().isFloatType() && getRight().getType().isFloatType())
+        to BoolLiteral ((FloatLiteral)getLeft()).getContent().compareTo(((FloatLiteral)getRight()).getContent()) >= 0
+            ? new BoolLiteral(Boolean.TRUE) : new BoolLiteral(Boolean.FALSE);
+    }
+
+    rewrite EqExp {
+        when (getLeft().isConstant() && getRight().isConstant()
+              && getLeft().getType().isIntType() && getRight().getType().isIntType())
+        to BoolLiteral ((IntLiteral)getLeft()).getContent().compareTo(((IntLiteral)getRight()).getContent()) == 0
+            ? new BoolLiteral(Boolean.TRUE) : new BoolLiteral(Boolean.FALSE);
+        when (getLeft().isConstant() && getRight().isConstant()
+              && getLeft().getType().isFloatType() && getRight().getType().isFloatType())
+        to BoolLiteral ((FloatLiteral)getLeft()).getContent().compareTo(((FloatLiteral)getRight()).getContent()) == 0.0
+            ? new BoolLiteral(Boolean.TRUE) : new BoolLiteral(Boolean.FALSE);
+    }
+
+    rewrite NotEqExp {
+        when (getLeft().isConstant() && getRight().isConstant()
+              && getLeft().getType().isIntType() && getRight().getType().isIntType())
+        to BoolLiteral ((IntLiteral)getLeft()).getContent().compareTo(((IntLiteral)getRight()).getContent()) != 0
+            ? new BoolLiteral(Boolean.TRUE) : new BoolLiteral(Boolean.FALSE);
+        when (getLeft().isConstant() && getRight().isConstant()
+              && getLeft().getType().isFloatType() && getRight().getType().isFloatType())
+        to BoolLiteral ((FloatLiteral)getLeft()).getContent().compareTo(((FloatLiteral)getRight()).getContent()) != 0.0
+            ? new BoolLiteral(Boolean.TRUE) : new BoolLiteral(Boolean.FALSE);
+    }
+
 }
 
 

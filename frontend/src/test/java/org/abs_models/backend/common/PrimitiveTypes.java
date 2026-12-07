@@ -23,7 +23,7 @@ public class PrimitiveTypes extends SemanticTests {
 
     @Test
     public void boolAnd() throws Exception {
-        assertEvalTrue("{ Bool testresult = False; testresult = True && True;  }");
+        assertEvalTrue("{ Bool testresult = True && True;  }");
     }
 
     @Test
@@ -32,7 +32,9 @@ public class PrimitiveTypes extends SemanticTests {
     }
 
     @Test
-    public void boolNegBindsOverOr() throws Exception { assertEvalTrue("{ Bool testresult = !False || True; }"); }
+    public void boolNegBindsOverOr() throws Exception {
+        assertEvalTrue("{ Bool testresult = !False || True; }");
+    }
 
     @Test
     public void intMinus() throws Exception {
