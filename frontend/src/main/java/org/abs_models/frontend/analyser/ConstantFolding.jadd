@@ -9,34 +9,61 @@ aspect ConstantFolding {
               && getOperand().getType().isFloatType())
             to FloatLiteral new FloatLiteral(new Double(- ((FloatLiteral)getOperand()).getContent().doubleValue()));
     }
-    
+
     rewrite MultMultExp {
         when (getLeft().isConstant() && getRight().isConstant()
-              && getLeft().getType().isIntType()
-              && getRight().getType().isIntType())
+              && getLeft().getType().isIntType() && getRight().getType().isIntType())
         to IntLiteral new IntLiteral(((IntLiteral)getLeft()).getContent()
                 .multiply(((IntLiteral)getRight()).getContent()));
+        when (getLeft().isConstant() && getRight().isConstant()
+              && getLeft().getType().isFloatType() && getRight().getType().isFloatType())
+        to FloatLiteral new FloatLiteral(new Double(((FloatLiteral)getLeft()).getContent())
+                                         * ((FloatLiteral)getRight()).getContent());
+    }
+
+    // We don't have a RatLiteral AST node, so can't constant-fold Int divisions
+    rewrite DivMultExp {
+        when (getLeft().isConstant() && getRight().isConstant()
+              && getLeft().getType().isFloatType() && getRight().getType().isFloatType())
+        to FloatLiteral new FloatLiteral(new Double(((FloatLiteral)getLeft()).getContent())
+                                         / ((FloatLiteral)getRight()).getContent());
+    }
+
+    rewrite ModMultExp {
+        when (getLeft().isConstant() && getRight().isConstant()
+              && getLeft().getType().isIntType() && getRight().getType().isIntType())
+        to IntLiteral new IntLiteral(((IntLiteral)getLeft()).getContent()
+                .mod(((IntLiteral)getRight()).getContent()));
+        when (getLeft().isConstant() && getRight().isConstant()
+              && getLeft().getType().isFloatType() && getRight().getType().isFloatType())
+        to FloatLiteral new FloatLiteral(new Double(((FloatLiteral)getLeft()).getContent())
+                                         % ((FloatLiteral)getRight()).getContent());
     }
 
     rewrite AddAddExp {
         when (getLeft().isConstant() && getRight().isConstant()
-              && getLeft().getType().isIntType()
-              && getRight().getType().isIntType())
+              && getLeft().getType().isIntType() && getRight().getType().isIntType())
         to IntLiteral new IntLiteral(((IntLiteral)getLeft()).getContent()
                 .add(((IntLiteral)getRight()).getContent()));
         when (getLeft().isConstant() && getRight().isConstant()
-              && getLeft().getType().isStringType()
-              && getRight().getType().isStringType())
+              && getLeft().getType().isFloatType() && getRight().getType().isFloatType())
+        to FloatLiteral new FloatLiteral(new Double(((FloatLiteral)getLeft()).getContent())
+                                         + ((FloatLiteral)getRight()).getContent());
+        when (getLeft().isConstant() && getRight().isConstant()
+              && getLeft().getType().isStringType() && getRight().getType().isStringType())
         to StringLiteral new StringLiteral((((StringLiteral)getLeft()).getContent())
                                            + ((StringLiteral)getRight()).getContent());
     }
 
     rewrite SubAddExp {
         when (getLeft().isConstant() && getRight().isConstant()
-              && getLeft().getType().isIntType()
-              && getRight().getType().isIntType())
+              && getLeft().getType().isIntType() && getRight().getType().isIntType())
         to IntLiteral new IntLiteral(((IntLiteral)getLeft()).getContent()
                 .subtract(((IntLiteral)getRight()).getContent()));
+        when (getLeft().isConstant() && getRight().isConstant()
+              && getLeft().getType().isFloatType() && getRight().getType().isFloatType())
+        to FloatLiteral new FloatLiteral(((FloatLiteral)getLeft()).getContent()
+                                         - (((FloatLiteral)getRight()).getContent()));
     }
 
 }
