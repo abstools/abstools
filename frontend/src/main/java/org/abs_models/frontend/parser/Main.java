@@ -243,6 +243,7 @@ public class Main {
         m.flattenTraitOnly();
         m.collapseTraitModifiers();
 
+        // Note: when changing this, also adapt ABSTest.assertParse
         m.expandPartialFunctions();
         m.expandForeachLoops();
         m.expandAwaitAsyncCalls();
