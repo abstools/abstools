@@ -341,6 +341,10 @@ aspect GenerateProlog {
         s.print(getContent());
     }
 
+    public void BoolLiteral.generateProlog(PrintStream s, ReachabilityInformation reachInfo) {
+        s.print("cons(" + quote(getContent() ? "True" : "False") + ")");
+    }
+
     public void ListLiteral.generateProlog(PrintStream s,ReachabilityInformation reachInfo) {
         for (PureExp e : getPureExps()) {
             s.print("cons('Cons'(");

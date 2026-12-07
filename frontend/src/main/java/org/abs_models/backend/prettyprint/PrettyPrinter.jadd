@@ -1274,6 +1274,10 @@ aspect doPrettyPrinter {
         stream.print(getContent());
     }
 
+    public void BoolLiteral.doPrettyPrint(PrintWriter stream, ABSFormatter formatter) {
+        stream.print(getContent() ? "True" : "False");
+    }
+
     public void ListLiteral.doPrettyPrint(PrintWriter stream, ABSFormatter formatter) {
         stream.print("[");
         String interp = "";

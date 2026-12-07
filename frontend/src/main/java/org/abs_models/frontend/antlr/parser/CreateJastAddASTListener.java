@@ -5,6 +5,7 @@
 package org.abs_models.frontend.antlr.parser;
 
 import java.math.BigInteger;
+import java.util.Set;
 
 import org.abs_models.frontend.ast.*;
 import org.abs_models.frontend.parser.ASTPreProcessor;
@@ -611,12 +612,19 @@ public class CreateJastAddASTListener extends ABSBaseListener {
         setV(ctx, new FnApp(ctx.qualified_identifier().getText(), llist));
     }
     @Override public void exitConstructorExp(ABSParser.ConstructorExpContext ctx) {
-        List<PureExp> l = ctx.pure_exp_list() == null
-            ? new List<>()
-            : v(ctx.pure_exp_list());
-        setV(ctx,
-                 new DataConstructorExp(ctx.qualified_type_identifier().getText(),
-                                        l));
+        String name = ctx.qualified_type_identifier().getText();
+        Set<String> boolNames = Set.of("True", "False", "ABS.StdLib.True", "ABS.StdLib.False");
+        if (boolNames.contains(name)) {
+            Boolean value = name.endsWith("True") ? Boolean.TRUE : Boolean.FALSE;
+            setV(ctx, new BoolLiteral(value));
+        } else {
+            List<PureExp> l = ctx.pure_exp_list() == null
+                ? new List<>()
+                : v(ctx.pure_exp_list());
+            setV(ctx,
+                new DataConstructorExp(ctx.qualified_type_identifier().getText(),
+                    l));
+        }
     }
     @Override public void exitUnaryExp(ABSParser.UnaryExpContext ctx) {
         switch (ctx.op.getType()) {
@@ -786,7 +794,14 @@ public class CreateJastAddASTListener extends ABSBaseListener {
         setV(ctx, new PatternVarUse(ctx.IDENTIFIER().getText()));
     }
     @Override public void exitConstructorPattern(ABSParser.ConstructorPatternContext ctx) {
-        setV(ctx, new ConstructorPattern(ctx.qualified_type_identifier().getText(), l(ctx.pattern())));
+        String name = ctx.qualified_type_identifier().getText();
+        Set<String> boolNames = Set.of("True", "False", "ABS.StdLib.True", "ABS.StdLib.False");
+        if (boolNames.contains(name)) {
+            Boolean value = name.endsWith("True") ? Boolean.TRUE : Boolean.FALSE;
+            setV(ctx, new LiteralPattern(new BoolLiteral(value)));
+        } else {
+            setV(ctx, new ConstructorPattern(ctx.qualified_type_identifier().getText(), l(ctx.pattern())));
+        }
     }
 
     @Override public void exitParamlist(ABSParser.ParamlistContext ctx) {

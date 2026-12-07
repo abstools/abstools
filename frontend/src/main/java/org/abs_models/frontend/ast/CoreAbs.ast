@@ -185,6 +185,7 @@ abstract LiteralExp: PureExp;
 StringLiteral: LiteralExp ::= <Content> ;
 IntLiteral: LiteralExp ::= <Content:BigInteger>;
 FloatLiteral: LiteralExp ::= <Content:Double>;
+BoolLiteral: LiteralExp ::= <Content:Boolean>;
 // We have to treat lists specially since various parts of the toolchain crash
 // when recursing through 10000-deep DataConstructorExps
 ListLiteral: LiteralExp ::= PureExp*;
