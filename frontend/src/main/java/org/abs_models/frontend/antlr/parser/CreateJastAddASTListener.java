@@ -4,6 +4,8 @@
  */
 package org.abs_models.frontend.antlr.parser;
 
+import java.math.BigInteger;
+
 import org.abs_models.frontend.ast.*;
 import org.abs_models.frontend.parser.ASTPreProcessor;
 import org.abs_models.frontend.parser.Main;
@@ -685,10 +687,10 @@ public class CreateJastAddASTListener extends ABSBaseListener {
         setV(ctx, v(ctx.var_or_field_ref()));
     }
     @Override public void exitIntExp(ABSParser.IntExpContext ctx) {
-        setV(ctx, new IntLiteral(ctx.INTLITERAL().getText()));
+        setV(ctx, new IntLiteral(new BigInteger(ctx.INTLITERAL().getText())));
     }
     @Override public void exitFloatExp(ABSParser.FloatExpContext ctx) {
-        setV(ctx, new FloatLiteral(ctx.FLOATLITERAL().getText()));
+        setV(ctx, new FloatLiteral(new Double(ctx.FLOATLITERAL().getText())));
     }
     @Override public void exitStringExp(ABSParser.StringExpContext ctx) {
         setV(ctx, makeStringLiteral(ctx.STRINGLITERAL().getText()));
@@ -775,7 +777,7 @@ public class CreateJastAddASTListener extends ABSBaseListener {
         setV(ctx, new UnderscorePattern());
     }
     @Override public void exitIntPattern(ABSParser.IntPatternContext ctx) {
-        setV(ctx, new LiteralPattern(new IntLiteral(ctx.INTLITERAL().getText())));
+        setV(ctx, new LiteralPattern(new IntLiteral(new BigInteger(ctx.INTLITERAL().getText()))));
     }
     @Override public void exitStringPattern(ABSParser.StringPatternContext ctx) {
         setV(ctx, new LiteralPattern(makeStringLiteral(ctx.STRINGLITERAL().getText())));

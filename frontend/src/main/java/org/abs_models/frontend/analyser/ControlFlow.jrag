@@ -389,7 +389,7 @@ aspect ControlFlow {
 		// TODO: Only throw for /0\.0+/ float lits
 		if (r instanceof IntLiteral) {
 			IntLiteral l = (IntLiteral) r;
-			return l.getContent().equals("0");
+			return l.getContent().equals(BigInteger.ZERO);
 		}
 		return true;
 	}

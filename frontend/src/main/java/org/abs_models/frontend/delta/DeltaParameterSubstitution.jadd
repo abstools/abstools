@@ -219,7 +219,7 @@ aspect DeltaParameterSubstitution {
         return new StringLiteral(""+getValue());
     }
     public PureExp IntVal.calcExpr() {
-        return new IntLiteral(""+getValue());
+        return new IntLiteral(BigInteger.valueOf(getValue()));
     }
     public PureExp StringVal.calcExpr() {
         return new StringLiteral(""+getValue());
