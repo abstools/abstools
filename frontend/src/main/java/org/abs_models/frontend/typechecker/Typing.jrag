@@ -340,6 +340,7 @@ aspect Typing {
     eq IntLiteral.getType() = getModel().getIntType();
     eq FloatLiteral.getType() =  getModel().getFloatType();
     eq StringLiteral.getType() =  getModel().getStringType();
+    eq BoolLiteral.getType() = getModel().getBoolType();
     eq NullExp.getType() = NullType.INSTANCE;
     eq ThisExp.getType() = getContextDecl().getType();
     // Due to synchronous calls, the type of the surrounding method may not be the same as the type of destiny!

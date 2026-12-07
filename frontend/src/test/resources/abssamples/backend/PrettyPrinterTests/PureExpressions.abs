@@ -2,15 +2,16 @@ module BackendTest;
 
 {
     Int i = 1;
+    Bool n = False;
     -5;
-    !False;
+    !n;
     (i + 5);
     (i - 3);
     (i / 1);
     (i % 3);
     (i * 3);
-    (True && True);
-    (True || False);
+    (n && True);
+    (n || False);
     (i == 2);
     (i != 3);
     (i >= 3);
@@ -19,7 +20,7 @@ module BackendTest;
     (i < 3);
     True;
     Cons(2, Nil);
-    (when True then 5 else 3);
+    (when n then 5 else 3);
     let (Int x) = 5 in (x + 1);
     let (Pair<Int, String> x) = Pair(5, "a") in x;
     max(5, 3);

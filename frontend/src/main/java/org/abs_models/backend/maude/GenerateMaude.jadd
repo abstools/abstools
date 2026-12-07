@@ -342,6 +342,10 @@ aspect GenerateMaude {
         stream.print("\"float\"[" + getContent() + "] ");
     }
 
+    public void BoolLiteral.generateMaude(PrintStream stream) {
+        stream.print("\"ABS.StdLib." + (getContent() ? "True" : "False") + "\"[ ] ");
+    }
+
     public void ListLiteral.generateMaude(PrintStream stream) {
         for (PureExp e : getPureExps()) {
             stream.print("\"ABS.StdLib.Cons\"[");

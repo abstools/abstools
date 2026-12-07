@@ -604,6 +604,11 @@ aspect GenerateErlang {
   }
 
   @Override
+  public void BoolLiteral.generateErlangCode(CodeStream ecs, Vars vars) {
+      ecs.print(getContent() ? "true" : "false");
+  }
+
+  @Override
   public void ListLiteral.generateErlangCode(CodeStream ecs, Vars vars) {
       ecs.print("[ ");
       String divider = "";
@@ -1066,9 +1071,7 @@ aspect GenerateErlang {
       //Handling for bool
       final String c = getDataConstructor().getName();
       final String qualifiedName = getDataConstructor().getQualifiedName();
-      if("True".equals(c) || "False".equals(c)) {
-          ecs.print(c.toLowerCase());
-      } else if (qualifiedName.equals("ABS.StdLib.Nil")) {
+      if (qualifiedName.equals("ABS.StdLib.Nil")) {
           ecs.print("[]");
       } else if (qualifiedName.equals("ABS.StdLib.Cons")) {
           ecs.print("[");
@@ -1097,11 +1100,7 @@ aspect GenerateErlang {
   public void DataConstructorExp.generateErlangCode(CodeStream ecs,Vars vars){
     final String simpleName = getDataConstructor().getName();
     final String qualifiedName = getDataConstructor().getQualifiedName();
-    if (qualifiedName.equals("ABS.StdLib.False")) {
-        ecs.print("false");
-    } else if (qualifiedName.equals("ABS.StdLib.True")) {
-        ecs.print("true");
-    } else if (qualifiedName.equals("ABS.StdLib.Nil")) {
+    if (qualifiedName.equals("ABS.StdLib.Nil")) {
         ecs.print("[]");
     } else if (qualifiedName.equals("ABS.StdLib.Cons")) {
         String interp = "";

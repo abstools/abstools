@@ -843,45 +843,20 @@ aspect GenerateJava {
     public void ConstructorPattern.generateJava(PrintStream stream, AtomicInteger counter) {
         DataConstructor decl = getDataConstructor();
         assert decl != null : "We typechecked it!";
-        if (decl.getType().isBoolType()) {
-            // KLUDGE: Java >=24 allow matching against primitive
-            // types, in Java 21 we have to use conditions here
-            int depth = distanceTo(Decl.class);
-            String varName = "$b" + counter.incrementAndGet() + "$" + depth;
-            stream.print("Boolean " + varName);
-        } else {
-            stream.print(JavaBackend.getQualifiedString(decl));
-            stream.print("(");
-            String separator = "";
-            for (Pattern p : getParams()) {
-                stream.print(separator);
-                separator = ", ";
-                p.generateJava(stream, counter);
-            }
-            stream.print(")");
+        stream.print(JavaBackend.getQualifiedString(decl));
+        stream.print("(");
+        String separator = "";
+        for (Pattern p : getParams()) {
+            stream.print(separator);
+            separator = ", ";
+            p.generateJava(stream, counter);
         }
+        stream.print(")");
     }
     public void ConstructorPattern.generateJavaConditions(PrintStream stream, AtomicInteger counter, AtomicBoolean first, Set<String> boundVars) {
         DataConstructor decl = getDataConstructor();
-        if (decl.getType().isBoolType()) {
-            // KLUDGE: Java >=24 allow matching against primitive
-            // types, in Java 21 we have to use conditions here
-            int depth = distanceTo(Decl.class);
-            String varName = "$b" + counter.incrementAndGet() + "$" + depth;
-            if (first.getAndSet(false)) {
-                stream.print(" when ");
-            } else {
-                stream.print(" && ");
-            }
-            if (decl.getName().equals("True")) {
-                stream.print("Boolean.TRUE.equals(" + varName + ")");
-            } else {
-                stream.print("Boolean.FALSE.equals(" + varName + ")");
-            }
-        } else {
-            for (Pattern p : getParams()) {
-                p.generateJavaConditions(stream, counter, first, boundVars);
-            }
+        for (Pattern p : getParams()) {
+            p.generateJavaConditions(stream, counter, first, boundVars);
         }
     }
 
@@ -953,14 +928,7 @@ aspect GenerateJava {
         assert c != null;
         DataTypeDecl decl = c.getDataTypeDecl();
         Type t = decl.getType();
-        if (t.isBoolType()) {
-            // FIXME: would love to emit "true" and "false" here, but certain
-            // ABS methods cannot be compiled.
-            if ("True".equals(c.getName()))
-                stream.print("Boolean.TRUE");
-            else
-                stream.print("Boolean.FALSE");
-        } else if (t.isUnitType()) {
+        if (t.isUnitType()) {
             stream.print(JavaBackendConstants.UNITVALUE);
         } else {
             stream.print("new " + JavaBackend.getQualifiedString(c));
@@ -1036,6 +1004,13 @@ aspect GenerateJava {
 
     public void FloatLiteral.generateJava(PrintStream stream) {
         stream.print(getContent() + "d");
+    }
+
+    public void BoolLiteral.generateJava(PrintStream stream) {
+        // Note: would love to emit "true" and "false" here, but Java
+        //  treats dead code as an error and complains e.g. about
+        //  `while(true) {...} ...`
+        stream.print(getContent() ? "Boolean.TRUE" : "Boolean.FALSE");
     }
 
     public void StringLiteral.generateJava(PrintStream stream) {

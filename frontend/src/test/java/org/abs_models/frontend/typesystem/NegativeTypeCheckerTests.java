@@ -381,7 +381,7 @@ public class NegativeTypeCheckerTests extends FrontendTest {
 
     @Test
     public void caseErrorConstructorWrongArgNum() {
-        assertTypeErrors("{ Bool x = True; Bool b = case x { True(5) => False; }; }");
+        assertTypeErrors("{ Unit x = Unit; Bool b = case x { Unit(5) => False; }; }");
     }
 
     @Test
