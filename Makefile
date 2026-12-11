@@ -62,10 +62,9 @@ run-collaboratory:		## Run the collaboratory on port 8080
 server:				## Deploy development environment on Debian-based server
 	@:$(call check_defined, SERVER, server name or address as accepted by ssh)
 	ssh $(SERVER) sudo apt-get -y update
-	ssh $(SERVER) sudo apt-get -y install make openjdk-25-jdk openjdk-25-jre erlang maude emacs git
-	ssh $(SERVER) git clone https://github.com/abstools/abstools
-	ssh $(SERVER) make -f "~/abstools/Makefile" frontend
-	ssh $(SERVER) 'echo "PATH=\$$HOME/abstools/frontend/bin/bash:\$$PATH" >> ~/.bashrc'
+	ssh $(SERVER) sudo apt-get -y install build-essential openjdk-25-jdk-headless erlang-base erlang-dev erlang-asn1 erlang-public-key erlang-ssl erlang-inets maude emacs-nox git
+	ssh $(SERVER) "git clone https://github.com/abstools/abstools && cd abstools && ./gradlew assemble"
+	ssh $(SERVER) 'command -v absc $> /dev/null || echo "export PATH=\$$HOME/abstools/frontend/bin/bash:\$$PATH" >> ~/.bashrc'
 
 clean:				## Remove all build artifacts
 	./gradlew clean
