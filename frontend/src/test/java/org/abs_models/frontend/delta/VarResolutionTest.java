@@ -4,15 +4,16 @@
  */
 package org.abs_models.frontend.delta;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.hamcrest.CoreMatchers.*;
+import static org.hamcrest.MatcherAssert.assertThat;
 
 import java.util.HashSet;
 
 import org.abs_models.frontend.ast.*;
 import org.abs_models.frontend.typechecker.KindedName;
 import org.abs_models.frontend.typechecker.UnknownType;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class VarResolutionTest extends DeltaTest {
 

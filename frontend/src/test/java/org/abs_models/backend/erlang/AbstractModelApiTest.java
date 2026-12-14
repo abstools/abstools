@@ -10,20 +10,20 @@ import java.net.URISyntaxException;
 import org.abs_models.ABSTest;
 import org.abs_models.backend.common.InternalBackendException;
 import org.abs_models.common.WrongProgramArgumentException;
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 
 public abstract class AbstractModelApiTest extends ABSTest {
 
-    // these fields have to be static in order to enable use of @BeforeClass and @AfterClass for initialization
+    // these fields have to be static in order to enable use of @BeforeAll and @AfterAll for initialization
     protected static ErlangTestDriver driver = new ErlangTestDriver();
 
-    @BeforeClass
+    @BeforeAll
     public static void setup() throws IOException, WrongProgramArgumentException, InternalBackendException, InterruptedException {
         driver.startModelApi(new File("abssamples/backend/ModelApi/modelapi_tests.abs"));
     }
 
-    @AfterClass
+    @AfterAll
     public static void teardown() {
         driver.shutdownModelApi();
     }

@@ -7,12 +7,13 @@ package org.abs_models.backend.common;
 import java.io.File;
 
 import org.abs_models.backend.BackendTestDriver;
-import org.junit.Assume;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.MethodSource;
 
-@RunWith(Parameterized.class)
+@ParameterizedClass(name = "{0}")
+@MethodSource("org.abs_models.backend.common.SemanticTests#drivers")
 public class ConcurrencyTests extends SemanticTests {
     public ConcurrencyTests(BackendTestDriver d) {
         super(d);
@@ -218,7 +219,7 @@ public class ConcurrencyTests extends SemanticTests {
 
     @Test
     public void bug438() throws Exception {
-        Assume.assumeTrue("Only meaningful with Timed ABS support", driver.supportsTimedAbs()); // don't run with random scheduler
+        Assumptions.assumeTrue(driver.supportsTimedAbs(), "Only meaningful with Timed ABS support"); // don't run with random scheduler
         assertEvalTrue(new File("abssamples/backend/ConcurrencyTests/awaitExpressionGuard.abs"));
     }
 }

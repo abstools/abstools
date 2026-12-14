@@ -4,7 +4,7 @@
  */
 package org.abs_models.backend.java;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.File;
 

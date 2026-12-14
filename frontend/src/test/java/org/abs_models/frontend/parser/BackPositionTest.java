@@ -5,8 +5,8 @@
 package org.abs_models.frontend.parser;
 
 import static org.abs_models.ABSTest.Config.WITHOUT_MODULE_NAME;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.abs_models.frontend.FrontendTest;
 import org.abs_models.frontend.ast.Block;
@@ -21,7 +21,7 @@ import org.abs_models.frontend.ast.TypeUse;
 import org.abs_models.frontend.ast.UnresolvedTypeUse;
 import org.abs_models.frontend.ast.VarDecl;
 import org.abs_models.frontend.ast.VarUse;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class BackPositionTest extends FrontendTest {
     @Test
@@ -113,9 +113,8 @@ public class BackPositionTest extends FrontendTest {
     private void assertNodeAtPos(String absCode, int line, int col, Class<?> clazz) {
         Model m = assertParse(absCode, WITHOUT_MODULE_NAME);
         SourcePosition pos = SourcePosition.findPosition(m.getCompilationUnit(1), line, col);
-        assertNotNull("Expected to find " + clazz + " at " + line + ":" + col + " but found nothing", pos);
-        assertTrue("Expected " + clazz + " but found " + pos.getContextNode().getClass(),
-                clazz.isInstance(pos.getContextNode()));
+        assertNotNull(pos, "Expected to find " + clazz + " at " + line + ":" + col + " but found nothing");
+        assertTrue(clazz.isInstance(pos.getContextNode()), "Expected " + clazz + " but found " + pos.getContextNode().getClass());
     }
 
 }

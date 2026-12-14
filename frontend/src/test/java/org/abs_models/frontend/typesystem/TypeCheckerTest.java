@@ -5,13 +5,13 @@
 package org.abs_models.frontend.typesystem;
 
 import static org.hamcrest.CoreMatchers.instanceOf;
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertThat;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -39,16 +39,16 @@ import org.abs_models.frontend.ast.VarOrFieldUse;
 import org.abs_models.frontend.ast.VarUse;
 import org.abs_models.frontend.typechecker.InterfaceType;
 import org.abs_models.frontend.typechecker.KindedName;
-import org.junit.Assert;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 public class TypeCheckerTest extends FrontendTest {
 
     // POSITIVE TESTS
 
     @Test
-    @Ignore("https://github.com/abstools/abstools/issues/100")
+    @Disabled("https://github.com/abstools/abstools/issues/100")
     public void rosetreeTicket187() throws Exception {
         assertTypeCheckFileOk("abssamples/RoseTree.abs");
     }
@@ -471,7 +471,7 @@ public class TypeCheckerTest extends FrontendTest {
         ModuleDecl module = m.lookupModule("UnitTest");
         InterfaceDecl d = (InterfaceDecl) module.getDecl(2);
         ArrayList<MethodSig> list = new ArrayList<>(d.getAllMethodSigs());
-        assertEquals(list.toString(),3,list.size());
+        assertEquals(3, list.size(), list.toString());
 
         VarDeclStmt stmt = (VarDeclStmt) module.getBlock().getStmt(0);
         Collection<MethodSig> sigs = stmt.getVarDecl().getTypeUse().getType().getAllMethodSigs();
@@ -497,7 +497,7 @@ public class TypeCheckerTest extends FrontendTest {
         Model m = assertParse("class C { Unit do() { movecogto 1; }}");
         SemanticConditionList errs = m.typeCheck();
         assertTrue(m.hasTypeErrors());
-        Assert.assertEquals(ErrorMessage.EXPECTED_DC, errs.getFirstError().msg);
+        Assertions.assertEquals(ErrorMessage.EXPECTED_DC, errs.getFirstError().msg);
     }
 
     @Test

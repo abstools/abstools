@@ -4,10 +4,10 @@
  */
 package org.abs_models.backend.java;
 
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
-@Ignore
+@Disabled
 public class JavaFLITest extends JavaBackendTest {
 
     private final static String EXAMPLE_CODE =

@@ -8,12 +8,13 @@ import java.io.File;
 
 import org.abs_models.ABSTest;
 import org.abs_models.backend.BackendTestDriver;
-import org.junit.Assume;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.MethodSource;
 
-@RunWith(Parameterized.class)
+@ParameterizedClass(name = "{0}")
+@MethodSource("org.abs_models.backend.common.SemanticTests#drivers")
 public class DataSourceTests extends SemanticTests {
 
     public DataSourceTests(BackendTestDriver d) {
@@ -32,46 +33,46 @@ public class DataSourceTests extends SemanticTests {
 
     @Test
     public void readFromSQLite3() throws Exception {
-        Assume.assumeTrue("Only meaningful with SQLite support", driver.supportsSQLite());
+        Assumptions.assumeTrue(driver.supportsSQLite(), "Only meaningful with SQLite support");
         assertEvalTrueWithTestfiles(new File("abssamples/backend/DatasourceTests/sqlite3.abs"),
                                     new File("sqlite3/test.sqlite3"));
      }
 
     @Test
     public void readFromSQLite3WithParameters() throws Exception {
-        Assume.assumeTrue("Only meaningful with SQLite support", driver.supportsSQLite());
+        Assumptions.assumeTrue(driver.supportsSQLite(), "Only meaningful with SQLite support");
         assertEvalTrueWithTestfiles(new File("abssamples/backend/DatasourceTests/sqlite3_parameters.abs"),
             new File("sqlite3/test.sqlite3"));
     }
 
     @Test
     public void readFromSQLite3WithFunctions() throws Exception {
-        Assume.assumeTrue("Only meaningful with SQLite support", driver.supportsSQLite());
+        Assumptions.assumeTrue(driver.supportsSQLite(), "Only meaningful with SQLite support");
         assertEvalTrueWithTestfiles(new File("abssamples/backend/DatasourceTests/sqlite3_functioncall_parameters.abs"),
             new File("sqlite3/test.sqlite3"));
     }
 
     @Test
     public void selectSparql() throws Exception {
-        Assume.assumeTrue("Only meaningful with SPARQL support", driver.supportsSPARQL());
+        Assumptions.assumeTrue(driver.supportsSPARQL(), "Only meaningful with SPARQL support");
         assertEvalTrue(new File("abssamples/backend/DatasourceTests/sparql_select.abs"));
     }
 
     @Test
     public void selectSparqlWithParameters() throws Exception {
-        Assume.assumeTrue("Only meaningful with SPARQL support", driver.supportsSPARQL());
+        Assumptions.assumeTrue(driver.supportsSPARQL(), "Only meaningful with SPARQL support");
         assertEvalTrue(new File("abssamples/backend/DatasourceTests/sparql_select_parameters.abs"));
     }
 
     @Test
     public void selectSparqlWithDomainAnnotation() throws Exception {
-        Assume.assumeTrue("Only meaningful with SPARQL support", driver.supportsSPARQL());
+        Assumptions.assumeTrue(driver.supportsSPARQL(), "Only meaningful with SPARQL support");
         assertEvalTrue(new File("abssamples/backend/DatasourceTests/sparql_select_domainclasses.abs"));
     }
 
     @Test
     public void askSparql() throws Exception {
-        Assume.assumeTrue("Only meaningful with SPARQL support", driver.supportsSPARQL());
+        Assumptions.assumeTrue(driver.supportsSPARQL(), "Only meaningful with SPARQL support");
         assertEvalTrue(new File("abssamples/backend/DatasourceTests/sparql_ask.abs"));
     }
 

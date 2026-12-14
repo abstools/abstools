@@ -4,10 +4,10 @@
  */
 package org.abs_models.frontend.analyser;
 
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import org.abs_models.frontend.FrontendTest;
 import org.abs_models.frontend.ast.Model;
@@ -57,10 +57,9 @@ public class DuplicateCheckTest extends FrontendTest {
     }
 
     private void assertContains(SemanticCondition expected, String actual) {
-        assertNotNull("Duplicate not detected", expected);
-        assertTrue("Expected that " + expected.getHelpMessage() + " contains " + actual,
-                   // remove trailing ‘.’ from actual message
-                   expected.getHelpMessage().contains(actual.substring(0, actual.length() - 1)));
+        assertNotNull(expected, "Duplicate not detected");
+        assertTrue(// remove trailing ‘.’ from actual message
+                   expected.getHelpMessage().contains(actual.substring(0, actual.length() - 1)), "Expected that " + expected.getHelpMessage() + " contains " + actual);
     }
 
 }

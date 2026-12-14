@@ -8,14 +8,14 @@ import java.io.File;
 import java.util.Collection;
 import java.util.HashSet;
 
-import org.junit.Ignore;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
-import org.junit.runners.Parameterized.Parameters;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.MethodSource;
 
-@Ignore
-@RunWith(Parameterized.class)
+@Disabled
+@ParameterizedClass(name = "{0}")
+@MethodSource("fileNames")
 public class AbsSamples extends JavaBackendDynamicTest {
 
     private String fileName;
@@ -28,7 +28,6 @@ public class AbsSamples extends JavaBackendDynamicTest {
     /*
      * Collect all ABS code samples in abssamples/meta/
      */
-    @Parameters(name="{0}")
     public static Collection<String[]> fileNames() {
         final String s = File.separator;
         final String dir = "tests" + s + "abssamples" + s + "meta";

@@ -5,7 +5,7 @@
 package org.abs_models.frontend.typesystem;
 
 import org.abs_models.frontend.analyser.SemanticCondition;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import org.abs_models.frontend.FrontendTest;
 

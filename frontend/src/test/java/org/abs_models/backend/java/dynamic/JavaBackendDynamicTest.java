@@ -4,7 +4,7 @@
  */
 package org.abs_models.backend.java.dynamic;
 
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.File;
 import java.io.FileNotFoundException;

@@ -5,7 +5,8 @@
 package org.abs_models.backend.java;
 
 import org.abs_models.backend.java.codegeneration.JavaCodeGenerationException;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class JavaPrimitiveTests extends JavaBackendTest {
     @Test
@@ -115,10 +116,12 @@ public class JavaPrimitiveTests extends JavaBackendTest {
         assertValid("{ Bool b = \"Test\" != \"Test\"; }");
     }
     
-    @Test(expected= JavaCodeGenerationException.class)
+    @Test
     public void testModuleNamedMain() throws Exception {
-        // see bug #272
-        assertValid("module Main; interface I { Unit m(); } class C implements I { Unit m() { }  } { }");
+        assertThrows(JavaCodeGenerationException.class, () -> {
+            // see bug #272
+            assertValid("module Main; interface I { Unit m(); } class C implements I { Unit m() { }  } { }");
+        });
     }
 
 }

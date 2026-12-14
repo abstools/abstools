@@ -2,14 +2,16 @@
  * Copyright (c) 2009-2011, The HATS Consortium. All rights reserved. 
  * This file is licensed under the terms of the Modified BSD License.
  */
-package deadlock;
+package org.abs_models.frontend.deadlock;
 
-import org.junit.Assume;
-import org.junit.Test;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedClass;
 
 import deadlock.analyser.Analyser;
 import org.abs_models.frontend.typesystem.CaseStudyTypeChecking;
 
+@ParameterizedClass(name = "{0}")
 public class DeadlockCasestudies extends CaseStudyTypeChecking {
 
     public DeadlockCasestudies(String input) {
@@ -19,7 +21,7 @@ public class DeadlockCasestudies extends CaseStudyTypeChecking {
     @Test @Override
     public void test() throws Exception {
         super.test();
-        Assume.assumeTrue("Needs main block",m.hasMainBlock());
+        Assumptions.assumeTrue(m.hasMainBlock(), "Needs main block");
        (new Analyser()).deadlockAnalysis(m, true, 2, 2, System.out);
     }
 }

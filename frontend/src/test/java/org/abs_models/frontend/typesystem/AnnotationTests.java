@@ -4,7 +4,7 @@
  */
 package org.abs_models.frontend.typesystem;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
 
@@ -15,7 +15,7 @@ import org.abs_models.frontend.ast.Model;
 import org.abs_models.frontend.ast.VarDeclStmt;
 import org.abs_models.frontend.typechecker.Type;
 import org.abs_models.frontend.typechecker.TypeAnnotation;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class AnnotationTests extends FrontendTest {
 

@@ -5,9 +5,9 @@
 package org.abs_models.frontend.typesystem;
 
 import static org.abs_models.ABSTest.Config.TYPE_CHECK;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-import static org.junit.Assume.assumeTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.File;
 import java.io.IOException;
@@ -22,13 +22,13 @@ import org.abs_models.frontend.analyser.SemanticCondition;
 import org.abs_models.frontend.analyser.SemanticConditionList;
 import org.abs_models.frontend.ast.Model;
 import org.abs_models.frontend.parser.Main;
-import org.junit.Assert;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
-import org.junit.runners.Parameterized.Parameters;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.MethodSource;
 
-@RunWith(Parameterized.class)
+@ParameterizedClass(name = "{0}")
+@MethodSource("data")
 public class CaseStudyTypeChecking extends FrontendTest {
 
     /**
@@ -37,7 +37,6 @@ public class CaseStudyTypeChecking extends FrontendTest {
     private static String EXAMPLES_DIR = System.getProperty("abs.junit.examples", "../examples/");
     private static String ENVISAGE_DIR = System.getProperty("abs.junit.envisage", "~/envisage/");
 
-    @Parameters(name="{0}")
     public static Collection<?> data() {
 	final Object[][] data = new Object[][] {
 	    // https://github.com/abstools/abstools/issues/241
@@ -73,14 +72,14 @@ public class CaseStudyTypeChecking extends FrontendTest {
     protected Model assertParseFilesOk(String srcFolder, Config... config) throws IOException,
         WrongProgramArgumentException, InternalBackendException {
         File srcFolderF = new File(srcFolder);
-        assertTrue(srcFolder,srcFolderF.exists());
+        assertTrue(srcFolderF.exists(), srcFolder);
         Main main = new Main();
         Model m = main.parse(findAbsFiles(srcFolderF));
 
         if (m != null) {
             m.evaluateAllProductDeclarations();
             if (m.hasParserErrors())
-                Assert.fail(m.getParserErrors().get(0).getMessage());
+                Assertions.fail(m.getParserErrors().get(0).getMessage());
             int numSemErrs = m.getErrors().getErrorCount();
             StringBuffer errs = new StringBuffer("Semantic errors: " + numSemErrs + "\n");
             if (numSemErrs > 0) {

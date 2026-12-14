@@ -4,50 +4,55 @@
  */
 package org.abs_models.frontend.delta;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.List;
 import java.util.Set;
 
 import org.abs_models.common.WrongProgramArgumentException;
 import org.abs_models.frontend.ast.ProductLine;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import org.abs_models.frontend.ast.Model;
 import org.abs_models.frontend.ast.ProductDecl;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class DeltaOrderingTest extends DeltaTest {
 
-    @Test(expected=DeltaModellingException.class)
+    @Test
     public void circularOrder1() throws DeltaModellingException, WrongProgramArgumentException {
-        Model model = assertParse("module M;"
-            + "delta D1;"
-            + "delta D2;"
-            + "productline PL;"
-            + "features A;"
-            + "delta D1 after D2 when A;"
-            + "delta D2 after D1 when A;"
-            + "product P(A);");
-        model.evaluateAllProductDeclarations();
-        model.flattenForProduct("P");
+        assertThrows(DeltaModellingException.class, () -> {
+            Model model = assertParse("module M;"
+                + "delta D1;"
+                + "delta D2;"
+                + "productline PL;"
+                + "features A;"
+                + "delta D1 after D2 when A;"
+                + "delta D2 after D1 when A;"
+                + "product P(A);");
+            model.evaluateAllProductDeclarations();
+            model.flattenForProduct("P");
+        });
     }
 
-    @Test(expected=DeltaModellingException.class)
+    @Test
     public void circularOrder2() throws DeltaModellingException, WrongProgramArgumentException {
-        Model model = assertParse("module M;"
-            + "delta D1;"
-            + "delta D2;"
-            + "delta D3;"
-            + "delta D4;"
-            + "productline PL;"
-            + "features A;"
-            + "delta D1 after D2 when A;"
-            + "delta D2 after D1 when A;"
-            + "delta D3 after D1 when A;"
-            + "delta D1 after D4 when A;"
-            + "product P(A);");
-        model.evaluateAllProductDeclarations();
-        model.flattenForProduct("P");
+        assertThrows(DeltaModellingException.class, () -> {
+            Model model = assertParse("module M;"
+                + "delta D1;"
+                + "delta D2;"
+                + "delta D3;"
+                + "delta D4;"
+                + "productline PL;"
+                + "features A;"
+                + "delta D1 after D2 when A;"
+                + "delta D2 after D1 when A;"
+                + "delta D3 after D1 when A;"
+                + "delta D1 after D4 when A;"
+                + "product P(A);");
+            model.evaluateAllProductDeclarations();
+            model.flattenForProduct("P");
+        });
     }
 
     @Test

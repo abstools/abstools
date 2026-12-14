@@ -1,8 +1,9 @@
 package org.abs_models.frontend.pardef;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.regex.Pattern;
 
@@ -12,7 +13,7 @@ import org.abs_models.frontend.ast.FnApp;
 import org.abs_models.frontend.ast.FunctionDecl;
 import org.abs_models.frontend.ast.Model;
 import org.abs_models.frontend.ast.ModuleDecl;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class ParFnAppTest extends PardefTest {
 
@@ -21,7 +22,7 @@ public class ParFnAppTest extends PardefTest {
         String errorMessage =
             "No expanded function call with name " + expectedName + " created"
                 + " (functions: " + getFunctions(model) + ")";
-        assertNotNull(errorMessage, result);
+        assertNotNull(result, errorMessage);
         return result;
     }
 
@@ -33,22 +34,26 @@ public class ParFnAppTest extends PardefTest {
         return model;
     }
 
-    @Test(expected = PardefModellingException.class)
+    @Test
     public void tooManyFuncArgs() {
-        expand(parse(
-            "apply(inc, inc)(0);",
-            incFunction(),
-            applyFunction()
-        ));
+        assertThrows(PardefModellingException.class, () -> {
+            expand(parse(
+                "apply(inc, inc)(0);",
+                incFunction(),
+                applyFunction()
+            ));
+        });
     }
 
-    @Test(expected = PardefModellingException.class)
+    @Test
     public void tooFewFuncArgs() {
-        expand(parse(
-            "apply(inc)(0);",
-            "def B apply2<A, B>(f, g)(A a) = g(f(a));",
-            incFunction()
-        ));
+        assertThrows(PardefModellingException.class, () -> {
+            expand(parse(
+                "apply(inc)(0);",
+                "def B apply2<A, B>(f, g)(A a) = g(f(a));",
+                incFunction()
+            ));
+        });
     }
 
     @Test
@@ -75,62 +80,74 @@ public class ParFnAppTest extends PardefTest {
         assertTrue(conditions.containsErrors());
     }
 
-    @Test(expected = PardefModellingException.class)
+    @Test
     public void tooManyArgs() {
-        expand(parse(
-            "apply(inc)(0, 1);",
-            incFunction(),
-            applyFunction()
-        ));
+        assertThrows(PardefModellingException.class, () -> {
+            expand(parse(
+                "apply(inc)(0, 1);",
+                incFunction(),
+                applyFunction()
+            ));
+        });
     }
 
-    @Test(expected = PardefModellingException.class)
+    @Test
     public void tooFewArgs() {
-        expand(parse(
-            "apply(inc)();",
-            incFunction(),
-            applyFunction()
-        ));
+        assertThrows(PardefModellingException.class, () -> {
+            expand(parse(
+                "apply(inc)();",
+                incFunction(),
+                applyFunction()
+            ));
+        });
     }
 
-    @Test(expected = PardefModellingException.class)
+    @Test
     public void callingUnknown() {
-        expand(parse(
-            "apply(inc)(0);",
-            incFunction()
-        ));
+        assertThrows(PardefModellingException.class, () -> {
+            expand(parse(
+                "apply(inc)(0);",
+                incFunction()
+            ));
+        });
     }
 
-    @Test(expected = PardefModellingException.class)
+    @Test
     public void simpleCycle() {
-        // test -> test2 -> test
-        expand(parse(
-            "test(println)();",
-            "def Int test(x)() = test2(x)();",
-            "def Int test2(x)() = test(x)();"
-        ));
+        assertThrows(PardefModellingException.class, () -> {
+            // test -> test2 -> test
+            expand(parse(
+                "test(println)();",
+                "def Int test(x)() = test2(x)();",
+                "def Int test2(x)() = test(x)();"
+            ));
+        });
     }
 
-    @Test(expected = PardefModellingException.class)
+    @Test
     public void bigCycle() {
-        // test -> test2 -> test3 -> test
-        expand(parse(
-            "test(println)();",
-            "def Int test(x)() = test2(x)();",
-            "def Int test2(x)() = test3(x)();",
-            "def Int test3(x)() = test(x)();"
-        ));
+        assertThrows(PardefModellingException.class, () -> {
+            // test -> test2 -> test3 -> test
+            expand(parse(
+                "test(println)();",
+                "def Int test(x)() = test2(x)();",
+                "def Int test2(x)() = test3(x)();",
+                "def Int test3(x)() = test(x)();"
+            ));
+        });
     }
 
-    @Test(expected = PardefModellingException.class)
+    @Test
     public void indirectCycle() {
-        // test -> test2 -> test3 -> test2
-        expand(parse(
-            "test(println)();",
-            "def Int test(x)() = test2(x)();",
-            "def Int test2(x)() = test3(x)();",
-            "def Int test3(x)() = test2(x)();"
-        ));
+        assertThrows(PardefModellingException.class, () -> {
+            // test -> test2 -> test3 -> test2
+            expand(parse(
+                "test(println)();",
+                "def Int test(x)() = test2(x)();",
+                "def Int test2(x)() = test3(x)();",
+                "def Int test3(x)() = test2(x)();"
+            ));
+        });
     }
 
     @Test
@@ -241,13 +258,15 @@ public class ParFnAppTest extends PardefTest {
         ), "apply_%s_dec__", "apply_%s_inc__");
     }
 
-    @Test(expected = PardefModellingException.class)
+    @Test
     public void invalidCallToAlreadyExpanded() {
-        expand(parse(
-            "apply(inc)(0); apply(inc)(0, 42);",
-            incFunction(),
-            applyFunction()
-        ));
+        assertThrows(PardefModellingException.class, () -> {
+            expand(parse(
+                "apply(inc)(0); apply(inc)(0, 42);",
+                incFunction(),
+                applyFunction()
+            ));
+        });
     }
 
     @Test
@@ -274,20 +293,24 @@ public class ParFnAppTest extends PardefTest {
         ), "test_%s_Anon\\d+__");
     }
 
-    @Test(expected = PardefModellingException.class)
+    @Test
     public void anonymousTooManyArgs() {
-        expand(parse(
-            "apply((Int i, Int j) => i)(0);",
-            applyFunction()
-        ));
+        assertThrows(PardefModellingException.class, () -> {
+            expand(parse(
+                "apply((Int i, Int j) => i)(0);",
+                applyFunction()
+            ));
+        });
     }
 
-    @Test(expected = PardefModellingException.class)
+    @Test
     public void anonymousTooFewArgs() {
-        expand(parse(
-            "apply(() => i)(0);",
-            applyFunction()
-        ));
+        assertThrows(PardefModellingException.class, () -> {
+            expand(parse(
+                "apply(() => i)(0);",
+                applyFunction()
+            ));
+        });
     }
 
     @Test

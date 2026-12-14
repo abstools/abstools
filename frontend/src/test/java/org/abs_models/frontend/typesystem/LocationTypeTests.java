@@ -4,9 +4,10 @@
  */
 package org.abs_models.frontend.typesystem;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.abs_models.frontend.FrontendTest;
 import org.abs_models.frontend.analyser.SemanticConditionList;
@@ -14,8 +15,8 @@ import org.abs_models.frontend.ast.ClassDecl;
 import org.abs_models.frontend.ast.Model;
 import org.abs_models.frontend.ast.VarDeclStmt;
 import org.abs_models.frontend.typechecker.locationtypes.*;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 public class LocationTypeTests extends FrontendTest {
 
@@ -115,7 +116,7 @@ public class LocationTypeTests extends FrontendTest {
         assertLocationTypeOk("{ I i; [Far] I f; Fut<I> fut; i = new local C(f); fut = i!m(); }");
     }
 
-    @Ignore("https://github.com/abstools/abstools/issues/290")
+    @Disabled("https://github.com/abstools/abstools/issues/290")
     @Test
     public void syncCallInfer() {
         assertInferOk("interface I { Unit m(); } { I i; i.m(); }", LocationType.NEAR);
@@ -264,7 +265,7 @@ public class LocationTypeTests extends FrontendTest {
         assertLocationTypeError("{ [Far] I i; [Near] I j; i = j; }");
     }
 
-    @Ignore("https://github.com/abstools/abstools/issues/290")
+    @Disabled("https://github.com/abstools/abstools/issues/290")
     @Test
     public void illegalSyncCall() {
         assertLocationTypeError("{ [Far] I i; i.m(); }");
@@ -280,11 +281,13 @@ public class LocationTypeTests extends FrontendTest {
         assertLocationTypeError("{ [Near] I i; [Far] I j; j = i.n(j); }");
     }
 
-    @Test(expected = LocationTypeCheckerException.class)
+    @Test
     public void multipleError() {
-        Model m = assertParse("interface I { } class C { [Far] [Near] I i; }");
-        ClassDecl decl = getFirstClassDecl(m);
-        LocationTypeExtension.getLocationTypeFromAnnotations(decl.getField(0).getType());
+        assertThrows(LocationTypeCheckerException.class, () -> {
+            Model m = assertParse("interface I { } class C { [Far] [Near] I i; }");
+            ClassDecl decl = getFirstClassDecl(m);
+            LocationTypeExtension.getLocationTypeFromAnnotations(decl.getField(0).getType());
+        });
     }
 
     @Test
@@ -316,7 +319,7 @@ public class LocationTypeTests extends FrontendTest {
         LocationTypeExtension te = new LocationTypeExtension(m);
         m.registerTypeSystemExtension(te);
         SemanticConditionList e = m.typeCheck();
-        assertFalse("No type error occurred", !e.containsErrors());
+        assertFalse(!e.containsErrors(), "No type error occurred");
         assertInferFails(code);
     }
 
@@ -330,7 +333,7 @@ public class LocationTypeTests extends FrontendTest {
         m.registerTypeSystemExtension(te);
         m.getErrors();
         SemanticConditionList e = m.typeCheck();
-        assertTrue(!e.containsErrors() ? "" : "Found error " + e.getFirstError().getMessage(), !e.containsErrors());
+        assertTrue(!e.containsErrors(), !e.containsErrors() ? "" : "Found error " + e.getFirstError().getMessage());
         assertInferOk(code);
     }
 
@@ -341,15 +344,15 @@ public class LocationTypeTests extends FrontendTest {
         m.registerTypeSystemExtension(ltie);
         SemanticConditionList e = m.typeCheck();
         //System.out.println(ltie.getConstraints());
-        assertEquals(!e.containsErrors() ? "" : "Found error: " + e.getFirstError().getMessage() + e.getFirstError().getNode().getPositionString(), fails, e.containsErrors());
+        assertEquals(fails, e.containsErrors(), !e.containsErrors() ? "" : "Found error: " + e.getFirstError().getMessage() + e.getFirstError().getNode().getPositionString());
 
-        //assertTrue("Inference failed", generated != null);
+        //assertTrue(generated != null, "Inference failed");
         //assertEquals(fails, generated == null);
         if (expected != null) {
             VarDeclStmt vds = ((VarDeclStmt) m.getMainBlock().getStmt(0));
             LocationTypeVar lv = LocationTypeInferenceExtension.getVar(vds.getVarDecl().getType());
             LocationType t = ltie.getResults().get(lv);
-            assertTrue(t.toString(), expected == LocationType.FAR ? t == LocationType.FAR : expected == t);
+            assertTrue(expected == LocationType.FAR ? t == LocationType.FAR : expected == t, t.toString());
         }
         return m;
     }

@@ -7,12 +7,13 @@ package org.abs_models.backend.common;
 import java.io.File;
 
 import org.abs_models.backend.BackendTestDriver;
-import org.junit.Assume;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.MethodSource;
 
-@RunWith(Parameterized.class)
+@ParameterizedClass(name = "{0}")
+@MethodSource("org.abs_models.backend.common.SemanticTests#drivers")
 public class ObjectTests extends SemanticTests {
 
     public ObjectTests(BackendTestDriver d) {
@@ -223,13 +224,13 @@ public class ObjectTests extends SemanticTests {
 
     @Test
     public void scheduler_priority() throws Exception {
-        Assume.assumeTrue("Only meaningful with custom scheduler support", driver.supportsCustomSchedulers());
+        Assumptions.assumeTrue(driver.supportsCustomSchedulers(), "Only meaningful with custom scheduler support");
         assertEvalTrue(new File("abssamples/backend/TimeTests/scheduler_priority.abs"));
     }
 
     @Test
     public void classRecover1() throws Exception {
-        Assume.assumeTrue("Only meaningful with exception support", driver.supportsExceptions());
+        Assumptions.assumeTrue(driver.supportsExceptions(), "Only meaningful with exception support");
         assertEvalTrue(new File("abssamples/backend/ObjectTests/recover1.abs"));
      }
 

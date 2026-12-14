@@ -5,9 +5,9 @@
  */
 package org.abs_models.backend.erlang;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -43,8 +43,8 @@ import org.abs_models.frontend.ast.StringLiteral;
 import org.abs_models.frontend.ast.VarUse;
 import org.abs_models.frontend.delta.DeltaModellingException;
 import org.apache.commons.io.FileUtils;
-import org.junit.Assert;
-import org.junit.Assume;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Assumptions;
 
 public class ErlangTestDriver extends ABSTest implements BackendTestDriver {
 
@@ -61,8 +61,7 @@ public class ErlangTestDriver extends ABSTest implements BackendTestDriver {
         if (!runErlangTests) return false;
         if (SemanticTests.checkProg("erl")) {
             try {
-                Assume.assumeTrue("Need Erlang R" + Integer.toString(ErlangBackend.minErlangVersion) + " or later.",
-                                  ErlangBackend.getErlangVersion() >= ErlangBackend.minErlangVersion);
+                Assumptions.assumeTrue(ErlangBackend.getErlangVersion() >= ErlangBackend.minErlangVersion, "Need Erlang R" + Integer.toString(ErlangBackend.minErlangVersion) + " or later.");
                 if (ErlangBackend.getErlangVersion() < ErlangBackend.minErlangVersion){
                     return false;
                 }
@@ -85,12 +84,12 @@ public class ErlangTestDriver extends ABSTest implements BackendTestDriver {
 
     @Override
     public void assertEvalFails(String absCode) throws Exception {
-        Assert.assertEquals(null, runAndCheck(absCode));
+        Assertions.assertEquals(null, runAndCheck(absCode));
     }
 
     @Override
     public void assertEvalTrue(String absCode) throws Exception {
-        Assert.assertEquals("True", runAndCheck(absCode));
+        Assertions.assertEquals("True", runAndCheck(absCode));
     }
 
     public void assertEvalTrue(File f) throws Exception {
@@ -149,10 +148,10 @@ public class ErlangTestDriver extends ABSTest implements BackendTestDriver {
      */
     public String genCode(Model model, File targetDir, boolean appendResultprinter) throws IOException, InterruptedException, InternalBackendException {
         if (model.hasErrors()) {
-            Assert.fail(model.getErrors().getFirstError().getHelpMessage());
+            Assertions.fail(model.getErrors().getFirstError().getHelpMessage());
         }
         if (model.hasTypeErrors()) {
-            Assert.fail(model.getTypeErrors().getFirstError().getHelpMessage());
+            Assertions.fail(model.getTypeErrors().getFirstError().getHelpMessage());
         }
         MainBlock mb = model.getMainBlock();
         if (mb != null && appendResultprinter) {
@@ -555,7 +554,7 @@ public class ErlangTestDriver extends ABSTest implements BackendTestDriver {
         con.connect();
 
         if (con.getResponseCode() != expected_response) {
-            Assert.fail("Expected response code " + expected_response + ", "
+            Assertions.fail("Expected response code " + expected_response + ", "
                         + "got " + con.getResponseCode() + " "
                         + "for " + requestType.toString() + " "
                         + "to " + con.getURL().toString());

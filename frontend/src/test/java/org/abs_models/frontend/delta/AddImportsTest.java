@@ -14,9 +14,9 @@ import org.abs_models.frontend.ast.Model;
 import org.abs_models.frontend.ast.ModuleDecl;
 import org.abs_models.frontend.typechecker.KindedName;
 import org.abs_models.frontend.typechecker.ResolvedName;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class AddImportsTest extends DeltaTest {
 

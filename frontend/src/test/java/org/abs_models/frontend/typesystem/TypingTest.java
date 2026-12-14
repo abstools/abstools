@@ -4,7 +4,7 @@
  */
 package org.abs_models.frontend.typesystem;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.abs_models.frontend.FrontendTest;
 import org.abs_models.frontend.analyser.ErrorMessage;
@@ -20,7 +20,7 @@ import org.abs_models.frontend.typechecker.KindedName;
 import org.abs_models.frontend.typechecker.Type;
 import org.abs_models.frontend.typechecker.TypeParameter;
 import org.abs_models.frontend.typechecker.UnionType;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class TypingTest extends FrontendTest {
 

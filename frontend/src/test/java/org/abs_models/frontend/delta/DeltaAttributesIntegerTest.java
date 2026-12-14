@@ -4,19 +4,19 @@
  */
 package org.abs_models.frontend.delta;
 
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
 
 import org.abs_models.common.WrongProgramArgumentException;
 import org.abs_models.frontend.ast.ClassDecl;
 import org.abs_models.frontend.ast.Model;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
-import org.junit.runners.Parameterized.Parameters;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.MethodSource;
 
-@RunWith(Parameterized.class)
+@ParameterizedClass
+@MethodSource("data")
 public class DeltaAttributesIntegerTest extends DeltaTest {
     protected String product;
     protected String expected;
@@ -25,7 +25,6 @@ public class DeltaAttributesIntegerTest extends DeltaTest {
         this.expected = x;
     }
     
-    @Parameters
     public static java.util.Collection<?> data() {
         final Object[][] data = new String[][] {
                 {"P1", "IntLiteral(0)"},

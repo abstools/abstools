@@ -2,8 +2,8 @@ package org.abs_models.backend.erlang;
 
 import org.abs_models.ABSTest;
 import org.abs_models.frontend.ast.Model;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 import java.io.File;
 import java.util.List;
@@ -28,11 +28,11 @@ public class ErlangRecordReplayTests extends ABSTest {
 
     @Test
     public void naive_shared_buffer() {
-        Assert.assertTrue(recordMatchesReplay("abssamples/backend/ReplayTests/naive_shared_buffer.abs"));
+        Assertions.assertTrue(recordMatchesReplay("abssamples/backend/ReplayTests/naive_shared_buffer.abs"));
     }
 
     @Test
     public void time_and_resources() {
-        Assert.assertTrue(recordMatchesReplay("abssamples/backend/ReplayTests/time_and_resources.abs"));
+        Assertions.assertTrue(recordMatchesReplay("abssamples/backend/ReplayTests/time_and_resources.abs"));
     }
 }

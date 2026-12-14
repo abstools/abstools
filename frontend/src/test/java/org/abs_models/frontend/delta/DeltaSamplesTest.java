@@ -4,8 +4,9 @@
  */
 package org.abs_models.frontend.delta;
 
-import static org.junit.Assert.*;
 import static org.hamcrest.CoreMatchers.*;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
@@ -15,14 +16,13 @@ import org.abs_models.frontend.analyser.ErrorMessage;
 import org.abs_models.frontend.analyser.SemanticConditionList;
 import org.abs_models.frontend.analyser.TypeError;
 import org.abs_models.frontend.ast.InterfaceDecl;
-import org.junit.Assert;
-import org.junit.Ignore;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 import org.abs_models.frontend.FrontendTest;
 import org.abs_models.frontend.ast.Model;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class DeltaSamplesTest extends FrontendTest {
 
@@ -50,15 +50,11 @@ public class DeltaSamplesTest extends FrontendTest {
         assertTrue(!m.typeCheck().containsErrors());
     }
 
-    @Rule
-    public ExpectedException thrown = ExpectedException.none();
-
     /*   @Test
     public void test_P2P_P3() throws Exception {
         Model m = assertTypeCheckFileOk("abssamples/deltas/PeerToPeer.abs", true);
         m.setNullPrintStream();
-        thrown.expect(DeltaModellingWithNodeException.class);
-        m.flattenForProduct("P3");
+        assertThrows(DeltaModellingWithNodeException.class, () -> m.flattenForProduct("P3"));
     }
 */
     @Test
@@ -89,7 +85,7 @@ public class DeltaSamplesTest extends FrontendTest {
         /* We are expecting a missing delta in product M.PL: */
         assertThat(errs.getFirstError(), instanceOf(TypeError.class));
         TypeError te = (TypeError) errs.getFirstError();
-        Assert.assertEquals(ErrorMessage.NAME_NOT_RESOLVABLE, te.msg);
+        Assertions.assertEquals(ErrorMessage.NAME_NOT_RESOLVABLE, te.msg);
     }
 
     @Test
@@ -99,12 +95,12 @@ public class DeltaSamplesTest extends FrontendTest {
         /* We are expecting a missing delta in product M.PL: */
         assertThat(errs.getFirstError(), instanceOf(TypeError.class));
         TypeError te = (TypeError) errs.getFirstError();
-        Assert.assertEquals(ErrorMessage.NAME_NOT_RESOLVABLE, te.msg);
-        Assert.assertEquals(10, te.getLine());
+        Assertions.assertEquals(ErrorMessage.NAME_NOT_RESOLVABLE, te.msg);
+        Assertions.assertEquals(10, te.getLine());
     }
 
     @Test
-    @Ignore("https://github.com/abstools/abstools/issues/193")
+    @Disabled("https://github.com/abstools/abstools/issues/193")
     public void test_ticket324_A() throws Exception {
         Model m = assertParseFileOk("abssamples/deltas/bug324.abs");
         m.flattenForProduct("A");
@@ -112,10 +108,10 @@ public class DeltaSamplesTest extends FrontendTest {
         assertFalse(m.hasTypeErrors());
     }
 
-    @Test(expected=DeltaModellingException.class)
+    @Test
     public void test_ticket324_B() throws Exception {
         Model m = assertParseFileOk("abssamples/deltas/bug324.abs");
-        m.flattenForProduct("B");
+        assertThrows(DeltaModellingException.class, () -> m.flattenForProduct("B"));
     }
 
     @Test

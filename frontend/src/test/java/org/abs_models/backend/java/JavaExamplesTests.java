@@ -5,11 +5,13 @@
 package org.abs_models.backend.java;
 
 import org.abs_models.frontend.typesystem.ExamplesTypeChecking;
-import org.junit.Assume;
-import org.junit.Test;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedClass;
 
 import static org.abs_models.backend.java.JavaBackendTest.*;
 
+@ParameterizedClass(name = "{0}, {1}")
 public class JavaExamplesTests extends ExamplesTypeChecking {
 
     public JavaExamplesTests(String input, String product) {
@@ -18,7 +20,7 @@ public class JavaExamplesTests extends ExamplesTypeChecking {
 
     @Override
     protected void onError(String err) {
-        Assume.assumeTrue(err, false);
+        Assumptions.assumeTrue(false, err);
     }
 
     @Test @Override
@@ -27,7 +29,7 @@ public class JavaExamplesTests extends ExamplesTypeChecking {
         // involving
         // org.eclipse.jdt.internal.compiler.ast.AllocationExpression.resolveType,
         // not much we can test here
-        Assume.assumeFalse(input.equals("abssamples/10wikipediadocstokenized.abs"));
+        Assumptions.assumeFalse(input.equals("abssamples/10wikipediadocstokenized.abs"));
         super.test();
         assertValidJava(getJavaCode(m));
     }

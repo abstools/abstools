@@ -5,11 +5,11 @@
 package org.abs_models.backend.java;
 
 import org.abs_models.backend.java.codegeneration.JavaCode;
-import org.junit.Assert;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
-@Ignore
+@Disabled
 public class JavaDebuggingTest extends JavaBackendTest {
 
     @Test
@@ -26,7 +26,7 @@ public class JavaDebuggingTest extends JavaBackendTest {
         JavaCode code = getJavaCode("module JavaTest;" + absCode);
         // System.out.println(java);
         String output = runJava(code, "-Dabs.debugger=" + TestDebugger.class.getName()).toString().trim();
-        Assert.assertTrue("Expected to find " + expectedOutput + ", but output was:\n" + output, output.contains(expectedOutput));
+        Assertions.assertTrue(output.contains(expectedOutput), "Expected to find " + expectedOutput + ", but output was:\n" + output);
     }
 
 }

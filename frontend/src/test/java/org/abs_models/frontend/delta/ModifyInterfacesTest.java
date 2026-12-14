@@ -4,7 +4,7 @@
  */
 package org.abs_models.frontend.delta;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import org.abs_models.frontend.ast.*;
 

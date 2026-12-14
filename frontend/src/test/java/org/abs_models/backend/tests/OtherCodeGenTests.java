@@ -7,7 +7,8 @@ package org.abs_models.backend.tests;
 import org.abs_models.backend.erlang.ErlApp;
 import org.abs_models.backend.erlang.ErlangBackend;
 import org.abs_models.frontend.typesystem.CaseStudyTypeChecking;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedClass;
 
 import java.io.BufferedOutputStream;
 import java.io.File;
@@ -15,6 +16,7 @@ import java.io.FileOutputStream;
 import java.io.PrintStream;
 import java.util.EnumSet;
 
+@ParameterizedClass(name = "{0}")
 public class OtherCodeGenTests extends CaseStudyTypeChecking {
 
     /* TODO: use random dir */

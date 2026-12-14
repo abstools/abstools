@@ -4,20 +4,20 @@
  */
 package org.abs_models.frontend.delta;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 
 import org.abs_models.backend.common.InternalBackendException;
 import org.abs_models.common.WrongProgramArgumentException;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import org.abs_models.frontend.ast.ClassDecl;
 import org.abs_models.frontend.ast.DeltaDecl;
@@ -25,15 +25,21 @@ import org.abs_models.frontend.ast.Model;
 
 public class SourceCodePositionTest extends DeltaTest {
 
-    @Rule
-    public TemporaryFolder folder = new TemporaryFolder();
+    @TempDir
+    public Path folder;
+
+    private File newFile(String name) throws IOException {
+        File f = folder.resolve(name).toFile();
+        f.createNewFile();
+        return f;
+    }
 
     @Test
     public void test() throws IOException, InternalBackendException, DeltaModellingException, WrongProgramArgumentException {
 
-        File fcore = folder.newFile("core.abs");
-        File fd1 = folder.newFile("delta1.abs");
-        File fd2 = folder.newFile("delta2.abs");
+        File fcore = newFile("core.abs");
+        File fd1 = newFile("delta1.abs");
+        File fd2 = newFile("delta2.abs");
         {
             FileWriter writer = new FileWriter(fcore);
             writer.write(

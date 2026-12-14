@@ -8,10 +8,11 @@ import java.util.ArrayList;
 import java.util.Arrays;
 
 import org.abs_models.frontend.ast.*;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import static org.hamcrest.CoreMatchers.instanceOf;
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.hamcrest.MatcherAssert.assertThat;
 
 
 public class AddRemoveModifyClassesTest extends DeltaTest {

@@ -4,7 +4,7 @@
  */
 package org.abs_models.frontend.delta;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -17,8 +17,9 @@ import org.abs_models.frontend.ast.Feature;
 import org.abs_models.frontend.ast.Model;
 import org.abs_models.frontend.ast.Product;
 import org.abs_models.frontend.ast.ProductDecl;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class ProductDeclarationTest extends DeltaTest {
 
@@ -129,13 +130,15 @@ public class ProductDeclarationTest extends DeltaTest {
     // after catching the DeltaModellingException.  The proper fix is to just
     // add an error to the SemanticConditionList during type-checking instead
     // of throwing an exception
-    @Test(expected=java.lang.RuntimeException.class)
+    @Test
     // @Test(expected=DeltaModellingException.class)
     public void cylicProduct() throws WrongProgramArgumentException {
-        Model model = assertParse("product P4 = P5;"
-            + "product P5 = P4;");
+        assertThrows(java.lang.RuntimeException.class, () -> {
+            Model model = assertParse("product P4 = P5;"
+                + "product P5 = P4;");
 
-        model.evaluateAllProductDeclarations();
+            model.evaluateAllProductDeclarations();
+        });
     }
 
     // FIXME: The correct error message is emitted, but via throwing an
@@ -145,17 +148,19 @@ public class ProductDeclarationTest extends DeltaTest {
     // instead of throwing an exception
 
     // @Test(expected=org.abs_models.common.WrongProgramArgumentException.class)
-    @Test(expected=java.lang.RuntimeException.class)
+    @Test
     public void undeclaredProduct() throws WrongProgramArgumentException {
-        Model model = assertParse("product P1 = P2 && P3 || P4 || {F1, F2};");
+        assertThrows(java.lang.RuntimeException.class, () -> {
+            Model model = assertParse("product P1 = P2 && P3 || P4 || {F1, F2};");
 
-        ProductDecl p = model.findProduct("P1");
+            ProductDecl p = model.findProduct("P1");
 
-        SemanticConditionList e = new SemanticConditionList();
-        typeCheck(model, p, e);
+            SemanticConditionList e = new SemanticConditionList();
+            typeCheck(model, p, e);
 
-        assertEquals(3, e.getErrorCount());
-        Assert.assertEquals(ErrorMessage.UNDECLARED_PRODUCT, e.getFirstError().msg);
+            assertEquals(3, e.getErrorCount());
+            Assertions.assertEquals(ErrorMessage.UNDECLARED_PRODUCT, e.getFirstError().msg);
+        });
     }
 
     @Test

@@ -1,6 +1,6 @@
 package org.abs_models.frontend.pardef;
 
-import static org.junit.Assert.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import org.abs_models.backend.prettyprint.DefaultABSFormatter;
 import org.abs_models.common.StringUtils;
@@ -71,7 +71,7 @@ public abstract class PardefTest extends FrontendTest {
             model.flattenTraitOnly();
             model.expandPartialFunctions();
             SemanticConditionList e = model.typeCheck();
-            assertFalse("Type check errors! First: " + e.getFirstError(), e.containsErrors());
+            assertFalse(e.containsErrors(), "Type check errors! First: " + e.getFirstError());
             return model;
         } catch (Throwable e) {
             if (e instanceof PardefModellingException) {

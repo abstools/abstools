@@ -9,10 +9,10 @@ import java.util.Arrays;
 
 import org.abs_models.common.WrongProgramArgumentException;
 import org.abs_models.frontend.ast.*;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class ApplicationConditionsTest extends DeltaTest {
 
@@ -72,7 +72,7 @@ public class ApplicationConditionsTest extends DeltaTest {
         assertEquals(((AppCondFeature)((AppCondOr)(((AppCondAnd)a).getLeft())).getLeft()).getName(), "A");
     }
 
-    @Ignore
+    @Disabled
     @Test
     public void withAttributes() {
         // TODO: implement

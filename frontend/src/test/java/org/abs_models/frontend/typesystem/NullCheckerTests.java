@@ -2,7 +2,7 @@ package org.abs_models.frontend.typesystem;
 
 import static org.abs_models.ABSTest.Config.EXPECT_TYPE_ERROR;
 import static org.abs_models.ABSTest.Config.EXPECT_WARNING;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.abs_models.frontend.FrontendTest;
 import org.abs_models.frontend.analyser.ErrorMessage;
@@ -12,7 +12,7 @@ import org.abs_models.frontend.analyser.SemanticWarning;
 import org.abs_models.frontend.ast.Model;
 import org.abs_models.frontend.typechecker.nullable.NullCheckerExtension;
 import org.abs_models.frontend.typechecker.nullable.NullableType;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class NullCheckerTests extends FrontendTest {
 
@@ -218,9 +218,9 @@ public class NullCheckerTests extends FrontendTest {
             msg = l.getFirstWarning().getMsgWithHint(absCode);
         }
 
-        assertEquals(msg, isSet(EXPECT_TYPE_ERROR, config), l.containsErrors());
+        assertEquals(isSet(EXPECT_TYPE_ERROR, config), l.containsErrors(), msg);
         if (isSet(EXPECT_WARNING, config)) {
-            assertEquals(msg, isSet(EXPECT_WARNING, config), l.containsWarnings());
+            assertEquals(isSet(EXPECT_WARNING, config), l.containsWarnings(), msg);
         }
         return l.containsErrors() ? l.getFirstError() : null;
     }
