@@ -14,6 +14,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Changed
 
+- `await` over multiple guards now coalesces and reorders its guards.
+  - All duration guards are merged into one: `duration(2, 4) &
+    duration(1, 5)` becomes `duration(2, 5)`.
+  - All expression guards are merged into one guard containing the
+    logical conjunction of their conditions.
+  - The order of awaiting is as follows: duration first, futures
+    second, expression last.  (Remark that the expression guard is the
+    only non-monotonic guard, so awaiting it last makes sense.)
+
 ### Removed
 
 ### Fixed
