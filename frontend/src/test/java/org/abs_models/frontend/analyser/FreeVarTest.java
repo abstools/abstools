@@ -4,8 +4,8 @@
  */
 package org.abs_models.frontend.analyser;
 
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -17,8 +17,8 @@ import org.abs_models.frontend.ast.Exp;
 import org.abs_models.frontend.ast.MethodImpl;
 import org.abs_models.frontend.ast.ReturnStmt;
 import org.abs_models.frontend.ast.Stmt;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 public class FreeVarTest extends FrontendTest {
 
@@ -172,6 +172,6 @@ public class FreeVarTest extends FrontendTest {
     }
 
     public void assertEquals(Set<String> actual, String... expected) {
-        Assert.assertEquals(new HashSet<>(Arrays.asList(expected)), actual);
+        Assertions.assertEquals(new HashSet<>(Arrays.asList(expected)), actual);
     }
 }

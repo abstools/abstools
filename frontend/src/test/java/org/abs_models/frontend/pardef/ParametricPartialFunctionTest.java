@@ -1,18 +1,15 @@
 package org.abs_models.frontend.pardef;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import org.abs_models.frontend.ast.Model;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.Test;
 
 /**
  * @author Björn Petersen
  * @since 26.06.2018
  */
 public class ParametricPartialFunctionTest extends AbstractPartialFunctionTest {
-
-    @Rule
-    public final ExpectedException exception = ExpectedException.none();
 
     @Test
     public void multipleFunctionsExpectingDifferentTypeParam() {
@@ -23,8 +20,7 @@ public class ParametricPartialFunctionTest extends AbstractPartialFunctionTest {
             "def Int expectsInt(Int i) = 2;"
         );
 
-        exception.expect(PardefModellingException.class);
-        testExpand(model);
+        assertThrows(PardefModellingException.class, () -> testExpand(model));
     }
 
     @Test

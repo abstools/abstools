@@ -1,27 +1,23 @@
 /**
- * Copyright (c) 2009-2011, The HATS Consortium. All rights reserved.
+ * Copyright (c) 2009-2011, The HATS Consortium. All rights reserved. 
  * This file is licensed under the terms of the Modified BSD License.
  */
 package org.abs_models.backend.common;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.Collection;
 import java.util.LinkedList;
+import java.util.List;
 
 import org.abs_models.ABSTest;
 import org.abs_models.backend.BackendTestDriver;
 import org.abs_models.backend.erlang.ErlangTestDriver;
 import org.abs_models.backend.java.JavaTestDriver;
 import org.abs_models.frontend.ast.Model;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
-import org.junit.runners.Parameterized.Parameters;
 
-@RunWith(Parameterized.class)
 public abstract class SemanticTests {
     final protected BackendTestDriver driver;
 
@@ -45,28 +41,29 @@ public abstract class SemanticTests {
         }
     }
 
-    @Parameters(name = "{0}")
-    public static Collection<Object[]> data() {
-        final Collection<Object[]> data = new LinkedList<>();
+    /**
+     * The backends the semantic tests are run against.  The concrete test
+     * classes in this package use this via {@code @ParameterizedClass} and
+     * {@code @MethodSource}; each test class is instantiated once per
+     * driver through the {@link #SemanticTests(BackendTestDriver)}
+     * constructor.
+     */
+    public static List<BackendTestDriver> drivers() {
+        final List<BackendTestDriver> drivers = new LinkedList<>();
         /* TODO: Mark Maude tests as ignored instead of just missing them */
         /*
          * TODO: For the Java backend, we just use different RUNTIME options,
          * not code-gen options. So we could actually just compile the code to
          * Java once, and then run it with the different options.
          */
-        data.add(new Object[] { new JavaTestDriver() });
-        data.add(new Object[] { new JavaTestDriver(1) });
-        /* TODO: Mark Maude tests as ignored instead of just missing them */
-        // if (checkMaude()) {
-        //     data.add(new Object[] { new MaudeTestDriver(MaudeCompiler.SIMULATOR.RL) });
-        //     data.add(new Object[] { new MaudeTestDriver(MaudeCompiler.SIMULATOR.EQ_TIMED) });
-        // }
+        drivers.add(new JavaTestDriver());
+        drivers.add(new JavaTestDriver(1));
         if (ErlangTestDriver.checkErlang()) {
-            data.add(new Object[] { new ErlangTestDriver() });
+            drivers.add(new ErlangTestDriver());
         }
         // FIXME: enable after #302 is done, {new
         // JavaTestDriver(){{absArgs.add("-taskScheduler=simple");}} }
-        return data;
+        return drivers;
     }
 
     public void assertEvalTrue(String absCode) throws Exception {

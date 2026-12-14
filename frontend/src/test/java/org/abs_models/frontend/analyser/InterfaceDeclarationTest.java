@@ -4,11 +4,11 @@
  */
 package org.abs_models.frontend.analyser;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.Iterator;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import org.abs_models.frontend.FrontendTest;
 import org.abs_models.frontend.ast.Model;
@@ -67,8 +67,8 @@ public class InterfaceDeclarationTest extends FrontendTest {
     }
 
     private void assertEndsWith(SemanticCondition expected, String actual) {
-        assertTrue("Expected that " + expected.getHelpMessage() + " ends with " + actual, expected.getHelpMessage()
-                .endsWith(actual));
+        assertTrue(expected.getHelpMessage()
+                .endsWith(actual), "Expected that " + expected.getHelpMessage() + " ends with " + actual);
     }
 
 }

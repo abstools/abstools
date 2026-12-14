@@ -4,7 +4,7 @@
  */
 package org.abs_models.backend.prettyprint;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -17,7 +17,7 @@ import org.abs_models.ABSTest;
 import org.abs_models.frontend.ast.ASTNode;
 import org.abs_models.frontend.ast.DeltaDecl;
 import org.abs_models.frontend.ast.Model;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class PrettyPrinterTests extends ABSTest {
 

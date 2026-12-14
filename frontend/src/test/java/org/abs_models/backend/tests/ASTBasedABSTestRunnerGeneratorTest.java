@@ -5,9 +5,10 @@
 package org.abs_models.backend.tests;
 
 import static org.hamcrest.CoreMatchers.hasItem;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertThat;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
@@ -20,7 +21,7 @@ import org.abs_models.frontend.ast.ModuleDecl;
 import org.abs_models.frontend.parser.ParserError;
 import org.hamcrest.BaseMatcher;
 import org.hamcrest.Description;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Unit tests for {@link ASTBasedABSTestRunnerGenerator}
@@ -67,9 +68,11 @@ public class ASTBasedABSTestRunnerGeneratorTest {
     }
 
     @SuppressWarnings("unused")
-    @Test(expected=IllegalArgumentException.class)
+    @Test
     public final void testABSTestRunnerGeneratorNull() {
-        new ASTBasedABSTestRunnerGenerator(null);
+        assertThrows(IllegalArgumentException.class, () -> {
+            new ASTBasedABSTestRunnerGenerator(null);
+        });
     }
 
     @Test
@@ -102,7 +105,7 @@ public class ASTBasedABSTestRunnerGeneratorTest {
                 }
             }
 
-            assertFalse("Generated code must not have parse error: "+parseErrors,result.hasParserErrors());
+            assertFalse(result.hasParserErrors(), "Generated code must not have parse error: "+parseErrors);
 
             StringBuilder errors = new StringBuilder();
             if (result.hasErrors()) {
@@ -116,10 +119,10 @@ public class ASTBasedABSTestRunnerGeneratorTest {
                 }
             }
 
-            assertFalse("Generated code must not have semantic error: "+errors,result.hasErrors());
+            assertFalse(result.hasErrors(), "Generated code must not have semantic error: "+errors);
 
             result.typeCheck();
-            assertFalse("Generated code must not have type error",result.hasTypeErrors());
+            assertFalse(result.hasTypeErrors(), "Generated code must not have type error");
 
             assertThat("Has one module that has the name 'AbsUnit.TestRunner' and a main block",
                         result.getModuleDecls(),hasItem(new ModuleMatcher()));

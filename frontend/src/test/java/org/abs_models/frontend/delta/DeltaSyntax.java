@@ -6,9 +6,9 @@ package org.abs_models.frontend.delta;
 
 import org.abs_models.frontend.ast.DeltaDecl;
 import org.abs_models.frontend.ast.Model;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class DeltaSyntax extends DeltaTest {
     @Test

@@ -4,12 +4,12 @@
  */
 package org.abs_models.frontend.typesystem;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.abs_models.frontend.FrontendTest;
 import org.abs_models.frontend.analyser.ErrorMessage;
 import org.abs_models.frontend.ast.Model;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class NegativeTypeCheckerTests extends FrontendTest {
 

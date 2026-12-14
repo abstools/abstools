@@ -7,11 +7,11 @@ package org.abs_models.backend.erlang;
 import java.io.IOException;
 import java.net.URISyntaxException;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assume.assumeTrue;
-import org.junit.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
+import org.junit.jupiter.api.Test;
 
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -34,7 +34,7 @@ public class ErlangModelApiTests extends AbstractModelApiTest {
 
     @Test
     public void test_intByURL() throws IOException, URISyntaxException {
-        assumeTrue("Only meaningful with Model API support", driver.supportsModelApi());
+        assumeTrue(driver.supportsModelApi(), "Only meaningful with Model API support");
         String response = sendGetRequest("/call/test/test_int?p=5", 200);
         JsonNode result = getValueFromResponse(response);
 
@@ -45,7 +45,7 @@ public class ErlangModelApiTests extends AbstractModelApiTest {
 
     @Test
     public void test_intByJson() throws IOException, URISyntaxException {
-        assumeTrue("Only meaningful with Model API support", driver.supportsModelApi());
+        assumeTrue(driver.supportsModelApi(), "Only meaningful with Model API support");
         JsonNode parameter = mapper.createObjectNode().put("p", 5);
         String response = sendPostRequest("/call/test/test_int",
             parameter.toString(), 200);
@@ -57,7 +57,7 @@ public class ErlangModelApiTests extends AbstractModelApiTest {
 
     @Test
     public void test_boolByURL() throws IOException, URISyntaxException {
-        assumeTrue("Only meaningful with Model API support", driver.supportsModelApi());
+        assumeTrue(driver.supportsModelApi(), "Only meaningful with Model API support");
         String response = sendGetRequest("/call/test/test_bool?p=true", 200);
         JsonNode result = getValueFromResponse(response);
 
@@ -67,7 +67,7 @@ public class ErlangModelApiTests extends AbstractModelApiTest {
 
     @Test
     public void test_boolByJson() throws IOException, URISyntaxException {
-        assumeTrue("Only meaningful with Model API support", driver.supportsModelApi());
+        assumeTrue(driver.supportsModelApi(), "Only meaningful with Model API support");
         JsonNode parameter = mapper.createObjectNode().put("p", true);
         String response = sendPostRequest("/call/test/test_bool", parameter.toString(), 200);
         JsonNode result = getValueFromResponse(response);
@@ -78,7 +78,7 @@ public class ErlangModelApiTests extends AbstractModelApiTest {
 
     @Test
     public void test_floatByURL() throws IOException, URISyntaxException {
-        assumeTrue("Only meaningful with Model API support", driver.supportsModelApi());
+        assumeTrue(driver.supportsModelApi(), "Only meaningful with Model API support");
         String response = sendGetRequest("/call/test/test_float?p=5.1", 200);
         JsonNode result = getValueFromResponse(response);
 
@@ -89,7 +89,7 @@ public class ErlangModelApiTests extends AbstractModelApiTest {
 
     @Test
     public void test_floatByJson() throws IOException, URISyntaxException {
-        assumeTrue("Only meaningful with Model API support", driver.supportsModelApi());
+        assumeTrue(driver.supportsModelApi(), "Only meaningful with Model API support");
         JsonNode parameter = mapper.createObjectNode().put("p", 5.1);
         String response = sendPostRequest("/call/test/test_float", parameter.toString(), 200);
         JsonNode result = getValueFromResponse(response);
@@ -101,7 +101,7 @@ public class ErlangModelApiTests extends AbstractModelApiTest {
 
     @Test
     public void test_stringByURL() throws IOException, URISyntaxException {
-        assumeTrue("Only meaningful with Model API support", driver.supportsModelApi());
+        assumeTrue(driver.supportsModelApi(), "Only meaningful with Model API support");
         String response = sendGetRequest("/call/test/test_string?p=lalala", 200);
         JsonNode result = getValueFromResponse(response);
 
@@ -112,7 +112,7 @@ public class ErlangModelApiTests extends AbstractModelApiTest {
 
     @Test
     public void test_stringByJson() throws IOException, URISyntaxException {
-        assumeTrue("Only meaningful with Model API support", driver.supportsModelApi());
+        assumeTrue(driver.supportsModelApi(), "Only meaningful with Model API support");
         JsonNode parameter = mapper.createObjectNode().put("p", "lalala");
         String response = sendPostRequest("/call/test/test_string", parameter.toString(), 200);
         JsonNode result = getValueFromResponse(response);
@@ -124,7 +124,7 @@ public class ErlangModelApiTests extends AbstractModelApiTest {
 
     @Test
     public void test_intList() throws IOException, URISyntaxException {
-        assumeTrue("Only meaningful with Model API support", driver.supportsModelApi());
+        assumeTrue(driver.supportsModelApi(), "Only meaningful with Model API support");
         JsonNode parameter = mapper.createObjectNode()
             .set("p", mapper.createArrayNode()
                 .add(1).add(2).add(3));
@@ -140,7 +140,7 @@ public class ErlangModelApiTests extends AbstractModelApiTest {
 
     @Test
     public void test_boolList() throws IOException, URISyntaxException {
-        assumeTrue("Only meaningful with Model API support", driver.supportsModelApi());
+        assumeTrue(driver.supportsModelApi(), "Only meaningful with Model API support");
         JsonNode parameter = mapper.createObjectNode()
             .set("p", mapper.createArrayNode()
                 .add(true).add(false));
@@ -155,7 +155,7 @@ public class ErlangModelApiTests extends AbstractModelApiTest {
 
     @Test
     public void test_floatList() throws IOException, URISyntaxException {
-        assumeTrue("Only meaningful with Model API support", driver.supportsModelApi());
+        assumeTrue(driver.supportsModelApi(), "Only meaningful with Model API support");
         JsonNode parameter = mapper.createObjectNode()
             .set("p", mapper.createArrayNode()
                 .add(1.1).add(2.2).add(3.3));
@@ -171,7 +171,7 @@ public class ErlangModelApiTests extends AbstractModelApiTest {
 
     @Test
     public void test_stringList() throws IOException, URISyntaxException {
-        assumeTrue("Only meaningful with Model API support", driver.supportsModelApi());
+        assumeTrue(driver.supportsModelApi(), "Only meaningful with Model API support");
         JsonNode parameter = mapper.createObjectNode()
             .set("p", mapper.createArrayNode()
                 .add("lalala").add("lololo"));
@@ -186,7 +186,7 @@ public class ErlangModelApiTests extends AbstractModelApiTest {
 
     @Test
     public void test_intMap() throws IOException, URISyntaxException {
-        assumeTrue("Only meaningful with Model API support", driver.supportsModelApi());
+        assumeTrue(driver.supportsModelApi(), "Only meaningful with Model API support");
         JsonNode parameter = mapper.createObjectNode()
             .set("p", mapper.createObjectNode()
                 .put("a", 1)
@@ -204,7 +204,7 @@ public class ErlangModelApiTests extends AbstractModelApiTest {
 
     @Test
     public void test_boolMap() throws IOException, URISyntaxException {
-        assumeTrue("Only meaningful with Model API support", driver.supportsModelApi());
+        assumeTrue(driver.supportsModelApi(), "Only meaningful with Model API support");
         JsonNode parameter = mapper.createObjectNode()
             .set("p", mapper.createObjectNode()
                 .put("a", true)
@@ -222,7 +222,7 @@ public class ErlangModelApiTests extends AbstractModelApiTest {
 
     @Test
     public void test_floatMap() throws IOException, URISyntaxException {
-        assumeTrue("Only meaningful with Model API support", driver.supportsModelApi());
+        assumeTrue(driver.supportsModelApi(), "Only meaningful with Model API support");
         JsonNode parameter = mapper.createObjectNode()
             .set("p",mapper.createObjectNode()
                 .put("a", 1.1)
@@ -240,7 +240,7 @@ public class ErlangModelApiTests extends AbstractModelApiTest {
 
     @Test
     public void test_stringMap() throws IOException, URISyntaxException {
-        assumeTrue("Only meaningful with Model API support", driver.supportsModelApi());
+        assumeTrue(driver.supportsModelApi(), "Only meaningful with Model API support");
         JsonNode parameter = mapper.createObjectNode()
             .set("p",mapper.createObjectNode()
                 .put("a", "lalala")

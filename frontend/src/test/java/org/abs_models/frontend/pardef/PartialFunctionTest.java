@@ -1,8 +1,8 @@
 package org.abs_models.frontend.pardef;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import org.abs_models.backend.prettyprint.DefaultABSFormatter;
 import org.abs_models.backend.prolog.ReachabilityInformation;
@@ -18,7 +18,7 @@ import java.io.StringWriter;
 import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class PartialFunctionTest extends AbstractPartialFunctionTest {
     @Test
@@ -28,7 +28,7 @@ public class PartialFunctionTest extends AbstractPartialFunctionTest {
             applyFunction()
         ));
         PartialFunctionDecl decl = getPartialFunction(model, "apply");
-        assertNotNull("Unused pardef 'apply' has been removed!", decl);
+        assertNotNull(decl, "Unused pardef 'apply' has been removed!");
     }
 
     @Test

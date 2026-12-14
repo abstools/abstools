@@ -5,12 +5,12 @@
 package org.abs_models.frontend.analyser;
 
 import static org.hamcrest.CoreMatchers.instanceOf;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertThat;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -31,7 +31,7 @@ import org.abs_models.frontend.ast.Stmt;
 import org.abs_models.frontend.ast.VarDeclStmt;
 import org.abs_models.frontend.typechecker.DataTypeType;
 import org.abs_models.frontend.typechecker.Type;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class OtherAnalysisTests extends FrontendTest {
 
@@ -105,7 +105,7 @@ public class OtherAnalysisTests extends FrontendTest {
     public void fullcopyTest2() {
         Model m = assertParse("module M; class C {}");
         assertFalse(m.hasErrors());
-        assertTrue(m.typeCheck().toString(),!m.typeCheck().containsErrors());
+        assertTrue(!m.typeCheck().containsErrors(), m.typeCheck().toString());
         Model m2 = m.treeCopyNoTransform();
         assertFalse(m2.hasErrors());
         // TODO try to reactivate this after fixing https://github.com/abstools/abstools/issues/239
@@ -153,7 +153,7 @@ public class OtherAnalysisTests extends FrontendTest {
             Config.TYPE_CHECK);
         ClassDecl cd = (ClassDecl) m.lookupModule("UnitTest").getDecl(1);
         int n =  cd.findChildren(AwaitAsyncCall.class).size();
-        assertEquals("Rewrite failed", n, 0);
+        assertEquals(n, 0, "Rewrite failed");
     }
 
     @Test

@@ -1,7 +1,7 @@
 package org.abs_models.frontend.pardef;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import org.abs_models.frontend.ast.Decl;
 import org.abs_models.frontend.ast.FunctionDecl;
@@ -20,9 +20,9 @@ public abstract class AbstractPartialFunctionTest extends PardefTest {
         FunctionDecl result = getFunction(model, Pattern.compile(regex));
         String errorMessage = "No expanded function with name " + regex + " created"
             + " (functions: " + getFunctions(model) + ")";
-        assertNotNull(errorMessage, result);
+        assertNotNull(result, errorMessage);
         Decl decl = model.lookup(new KindedName(KindedName.Kind.FUN, result.getName()));
-        assertFalse("Could not lookup function " + result.getName(), decl.isUnknown());
+        assertFalse(decl.isUnknown(), "Could not lookup function " + result.getName());
         return result;
     }
 

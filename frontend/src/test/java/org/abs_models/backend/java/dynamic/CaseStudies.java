@@ -7,10 +7,12 @@ package org.abs_models.backend.java.dynamic;
 import static org.abs_models.backend.java.dynamic.JavaBackendDynamicTest.*;
 
 import org.abs_models.frontend.typesystem.CaseStudyTypeChecking;
-import org.junit.Test;
-import org.junit.Ignore;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedClass;
 
-@Ignore
+@Disabled
+@ParameterizedClass(name = "{0}")
 public class CaseStudies extends CaseStudyTypeChecking {
 
     public CaseStudies(String input) {

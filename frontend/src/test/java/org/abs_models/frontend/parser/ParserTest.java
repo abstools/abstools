@@ -10,11 +10,11 @@ import org.abs_models.frontend.FrontendTest;
 import org.abs_models.frontend.ast.CompilationUnit;
 import org.abs_models.frontend.ast.DeltaDecl;
 import org.abs_models.frontend.ast.Model;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
-import static org.junit.Assert.fail;
-import static org.junit.Assert.assertTrue;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class ParserTest extends FrontendTest {
 
@@ -43,7 +43,7 @@ public class ParserTest extends FrontendTest {
 
     private String[] eqExp = { "a == b " };
 
-    @Before
+    @BeforeEach
     public void setUp() {
 
         // emptyblock = "{    }";
@@ -383,7 +383,7 @@ public class ParserTest extends FrontendTest {
     public void entry_deltadecl() throws Exception {
         CompilationUnit u = parseString("delta Mon;").getCompilationUnit(1);
         DeltaDecl d = (DeltaDecl) u.getDeltaDecl(0);
-        Assert.assertNotNull(d);
+        Assertions.assertNotNull(d);
     }
 
     public void deltaNameLowerCaseTest() throws Exception{

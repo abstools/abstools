@@ -4,11 +4,11 @@ import org.abs_models.frontend.FrontendTest;
 import org.abs_models.frontend.ast.*;
 import org.abs_models.frontend.typechecker.KindedName;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class ResolvedTest extends FrontendTest {
 
@@ -200,7 +200,7 @@ public class ResolvedTest extends FrontendTest {
 
     static private ModuleDecl getTestModule(Model m) {
         ModuleDecl md = m.lookupModule("UnitTest");
-        assertNotNull("Module UnitTest not found", md);
+        assertNotNull(md, "Module UnitTest not found");
         return md;
     }
 }

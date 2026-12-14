@@ -4,12 +4,12 @@
  */
 package org.abs_models.frontend.mtvl;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.Map;
 
 import org.abs_models.common.WrongProgramArgumentException;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import org.abs_models.frontend.FrontendTest;
 import org.abs_models.frontend.ast.Model;

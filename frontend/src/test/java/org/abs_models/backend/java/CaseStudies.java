@@ -7,8 +7,10 @@ package org.abs_models.backend.java;
 import static org.abs_models.backend.java.JavaBackendTest.*;
 
 import org.abs_models.frontend.typesystem.CaseStudyTypeChecking;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedClass;
 
+@ParameterizedClass(name = "{0}")
 public class CaseStudies extends CaseStudyTypeChecking {
 
     public CaseStudies(String input) {

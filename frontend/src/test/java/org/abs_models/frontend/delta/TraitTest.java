@@ -5,11 +5,12 @@
 package org.abs_models.frontend.delta;
 
 import static org.hamcrest.CoreMatchers.instanceOf;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertThat;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.abs_models.backend.tests.AbsASTBuilderUtil;
 import org.abs_models.frontend.ast.AddMethodModifier;
@@ -29,7 +30,7 @@ import org.abs_models.frontend.ast.RemoveMethodModifier;
 import org.abs_models.frontend.ast.SkipStmt;
 import org.abs_models.frontend.ast.TraitExpr;
 import org.abs_models.frontend.ast.TraitSetExpr;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class TraitTest extends DeltaTest{
 
@@ -284,31 +285,35 @@ public class TraitTest extends DeltaTest{
         assertTrue(cls2.getMethod(0).getBlock().getStmt(0) instanceof SkipStmt);
     }
 
-    @Test(expected=DeltaModellingException.class)
+    @Test
     public void removeExistingMethodInTrait()  {
-        Model model = assertParse("module M; "
-            + " trait T = {} removes Unit myMethod();"
-            + " class C {uses T; Unit myMethod(){ println(\"\"); } }");
+        assertThrows(DeltaModellingException.class, () -> {
+            Model model = assertParse("module M; "
+                + " trait T = {} removes Unit myMethod();"
+                + " class C {uses T; Unit myMethod(){ println(\"\"); } }");
 
-        ClassDecl cls = (ClassDecl) findDecl(model, "M", "C");
-        assertNotNull(cls);
-        assertTrue(cls.getMethods().getNumChild() == 1);
+            ClassDecl cls = (ClassDecl) findDecl(model, "M", "C");
+            assertNotNull(cls);
+            assertTrue(cls.getMethods().getNumChild() == 1);
 
-        model.applyTraits();
+            model.applyTraits();
+        });
     }
 
 
-    @Test(expected=DeltaModellingException.class)
+    @Test
     public void removeNonExistingMethodInTrait()  {
-        Model model = assertParse("module M;"
-            + "trait T = {} removes Unit myMethod(); "
-            + "class C {uses T;  }");
+        assertThrows(DeltaModellingException.class, () -> {
+            Model model = assertParse("module M;"
+                + "trait T = {} removes Unit myMethod(); "
+                + "class C {uses T;  }");
 
-        ClassDecl cls = (ClassDecl) findDecl(model, "M", "C");
-        assertNotNull(cls);
-        assertTrue(cls.getMethods().getNumChild() == 0);
+            ClassDecl cls = (ClassDecl) findDecl(model, "M", "C");
+            assertNotNull(cls);
+            assertTrue(cls.getMethods().getNumChild() == 0);
 
-        model.applyTraits();
+            model.applyTraits();
+        });
     }
 
 
@@ -372,18 +377,20 @@ public class TraitTest extends DeltaTest{
         assertTrue(cls.getMethod(0).getBlock().getStmt(0) instanceof SkipStmt);
     }
 
-    @Test(expected=DeltaModellingException.class)
+    @Test
     public void circularTraits1()  {
-        Model model = assertParse("module M;"
-            + "trait T = T2 adds{Unit myMethod(){ println(\"\"); }} "
-            + "trait T2 = T removes Unit myMethod(); "
-            + "class C {uses T2; }");
+        assertThrows(DeltaModellingException.class, () -> {
+            Model model = assertParse("module M;"
+                + "trait T = T2 adds{Unit myMethod(){ println(\"\"); }} "
+                + "trait T2 = T removes Unit myMethod(); "
+                + "class C {uses T2; }");
 
-        ClassDecl cls = (ClassDecl) findDecl(model, "M", "C");
-        assertNotNull(cls);
-        assertTrue(cls.getMethods().getNumChild() == 0);
+            ClassDecl cls = (ClassDecl) findDecl(model, "M", "C");
+            assertNotNull(cls);
+            assertTrue(cls.getMethods().getNumChild() == 0);
 
-        model.applyTraits();
+            model.applyTraits();
+        });
     }
 
     @Test
@@ -627,7 +634,7 @@ public class TraitTest extends DeltaTest{
         AddMethodModifier mcl = (AddMethodModifier) dml.getMethodModifier();
         TraitExpr expr = mcl.getTraitExpr();
         TraitExpr set = expr.resolve(cls.getModuleDecl());
-        assertTrue("expected 2, got " + set.getChild(0).getNumChild(), set.getChild(0).getNumChild() == 2);
+        assertTrue(set.getChild(0).getNumChild() == 2, "expected 2, got " + set.getChild(0).getNumChild());
 
     }
 
@@ -666,7 +673,7 @@ public class TraitTest extends DeltaTest{
         ModifyMethodModifier mcl = (ModifyMethodModifier) dml.getMethodModifier();
         TraitExpr expr = mcl.getTraitExpr();
         TraitExpr set = expr.resolve(cls.getModuleDecl());
-        assertTrue("expected 2, got " + set.getChild(0).getNumChild(), set.getChild(0).getNumChild() == 2);
+        assertTrue(set.getChild(0).getNumChild() == 2, "expected 2, got " + set.getChild(0).getNumChild());
 
     }
 
@@ -703,7 +710,7 @@ public class TraitTest extends DeltaTest{
         ModifyMethodModifier mcl = (ModifyMethodModifier) dml.getMethodModifier();
         TraitExpr expr = mcl.getTraitExpr();
         TraitExpr set = expr.resolve(cls.getModuleDecl());
-        assertTrue("expected 2, got " + set.getChild(0).getNumChild(), set.getChild(0).getNumChild() == 2);
+        assertTrue(set.getChild(0).getNumChild() == 2, "expected 2, got " + set.getChild(0).getNumChild());
         assertThat(set, instanceOf(TraitSetExpr.class));
     }
 
@@ -740,7 +747,7 @@ public class TraitTest extends DeltaTest{
         ModifyMethodModifier mcl = (ModifyMethodModifier) dml.getMethodModifier();
         TraitExpr expr = mcl.getTraitExpr();
         TraitExpr set = expr.resolve(cls.getModuleDecl());
-        assertTrue("expected 2, got " + set.getChild(0).getNumChild(), set.getChild(0).getNumChild() == 2);
+        assertTrue(set.getChild(0).getNumChild() == 2, "expected 2, got " + set.getChild(0).getNumChild());
         assertThat(set, instanceOf(TraitSetExpr.class));
     }
 

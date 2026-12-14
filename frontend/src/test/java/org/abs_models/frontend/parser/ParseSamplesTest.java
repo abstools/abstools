@@ -7,10 +7,9 @@ package org.abs_models.frontend.parser;
 import java.util.Arrays;
 import java.util.Collection;
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
-import org.junit.runners.Parameterized.Parameters;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import org.abs_models.frontend.FrontendTest;
 import org.abs_models.frontend.ast.Model;
@@ -19,10 +18,10 @@ import org.abs_models.frontend.ast.Model;
  * Render filename and product in JUnit output via test name.  Files are found
  * via {@link ABSTest#resolveFileName()}.
 */
-@RunWith(Parameterized.class)
+@ParameterizedClass(name = "{0}, {1}")
+@MethodSource("data")
 public class ParseSamplesTest extends FrontendTest {
 
-    @Parameters(name="{0}, {1}")
     public static Collection<?> data() {
         final Object[][] data = new Object[][] { { "examples/PeerToPeer.abs" , null }
                                                , { "examples/PingPong.abs" , null }

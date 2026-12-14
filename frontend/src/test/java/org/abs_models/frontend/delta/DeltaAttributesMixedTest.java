@@ -4,14 +4,15 @@
  */
 package org.abs_models.frontend.delta;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.abs_models.common.WrongProgramArgumentException;
 import org.abs_models.frontend.analyser.ErrorMessage;
 import org.abs_models.frontend.ast.ClassDecl;
 import org.abs_models.frontend.ast.Model;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class DeltaAttributesMixedTest extends DeltaTest {
 
@@ -103,18 +104,20 @@ public class DeltaAttributesMixedTest extends DeltaTest {
         //TODO test the value of x
     }
 
-    @Test(expected=DeltaModellingException.class)
+    @Test
     public void passBooleanFeatureAttributes2b() throws Exception {
-        Model model = assertParse("module M;"
-            + "delta D(Bool attr);"
-            + "uses M;"
-            + "    adds class C { Bool attr = attr; Unit m() {Bool x = attr;} }"
-            + "productline PL;"
-            + "    features F; delta D(F.b) when F;"
-            + "product P1( F{a=True} );");
+        assertThrows(DeltaModellingException.class, () -> {
+            Model model = assertParse("module M;"
+                + "delta D(Bool attr);"
+                + "uses M;"
+                + "    adds class C { Bool attr = attr; Unit m() {Bool x = attr;} }"
+                + "productline PL;"
+                + "    features F; delta D(F.b) when F;"
+                + "product P1( F{a=True} );");
 
-        model.evaluateAllProductDeclarations();
-        model.flattenForProduct("P1");
+            model.evaluateAllProductDeclarations();
+            model.flattenForProduct("P1");
+        });
     }
 
     @Test

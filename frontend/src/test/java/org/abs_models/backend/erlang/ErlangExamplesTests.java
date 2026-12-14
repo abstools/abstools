@@ -5,26 +5,36 @@
 package org.abs_models.backend.erlang;
 
 import org.abs_models.frontend.typesystem.ExamplesTypeChecking;
-import org.junit.Assume;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIf;
+import org.junit.jupiter.params.ParameterizedClass;
 
 @EnabledIf("checkRequired")
+@ParameterizedClass(name = "{0}, {1}")
 public class ErlangExamplesTests extends ExamplesTypeChecking {
 
     public ErlangExamplesTests(String input, String product) {
         super(input, product);
     }
 
-    @BeforeClass
-    public static void checkRequired() {
-        Assume.assumeTrue(ErlangTestDriver.checkErlang());
+    /**
+     * Checks whether Erlang is available and new enough to run these
+     * tests; the (memoized) result is used by the {@link EnabledIf}
+     * class condition.
+     */
+    public static boolean checkRequired() {
+        if (checkRequiredResult == null) {
+            checkRequiredResult = ErlangTestDriver.checkErlang();
+        }
+        return checkRequiredResult;
     }
+
+    private static Boolean checkRequiredResult;
 
     @Override
     protected void onError(String err) {
-        Assume.assumeTrue(err, false);
+        Assumptions.assumeTrue(false, err);
     }
 
     @Test

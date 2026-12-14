@@ -8,9 +8,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 
 import org.abs_models.frontend.ast.*;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 /* test:
  * 1. add/remove implemented interfaces of a class

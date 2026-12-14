@@ -5,15 +5,16 @@
 package org.abs_models.frontend.delta;
 
 import static org.hamcrest.CoreMatchers.containsString;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThat;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import org.abs_models.frontend.ast.ClassDecl;
 import org.abs_models.frontend.ast.DeltaDecl;
@@ -153,7 +154,7 @@ public class OriginalCallTest extends DeltaTest {
         assertEquals(2, cls.getMethods().getNumChild());
 
         //Model.resolveOriginalCalls(new ArrayList<DeltaDecl>(Arrays.asList(delta)));
-        //assertEquals(delta.getModuleModifiers().toString(),2, delta.getNumModuleModifier());
+        //assertEquals(2, delta.getNumModuleModifier(), delta.getModuleModifiers().toString());
     }
 
 
@@ -181,7 +182,7 @@ public class OriginalCallTest extends DeltaTest {
         model.applyDeltas(new ArrayList<>(Arrays.asList(d1, d2, d3)));
 
         ClassDecl cls = (ClassDecl) findDecl(model, "M", "C");
-        assertEquals(cls.getMethods().toString(), 4, cls.getMethods().getNumChild());
+        assertEquals(4, cls.getMethods().getNumChild(), cls.getMethods().toString());
         assertTrue(cls.getMethod(0).getMethodSig().getName().equals("m"));
         assertTrue(cls.getMethod(1).getMethodSig().getName().equals("n"));
         assertTrue(cls.getMethod(2).getMethodSig().getName().equals("m$ORIGIN_core"));
@@ -206,7 +207,7 @@ public class OriginalCallTest extends DeltaTest {
         model.applyDeltas(new ArrayList<>(Arrays.asList(d1, d2)));
 
         ClassDecl cls = (ClassDecl) findDecl(model, "M", "C");
-        assertEquals(cls.getMethods().toString(), 3, cls.getMethods().getNumChild());
+        assertEquals(3, cls.getMethods().getNumChild(), cls.getMethods().toString());
         assertTrue(cls.getMethod(0).getMethodSig().getName().equals("m"));
         assertTrue(cls.getMethod(1).getMethodSig().getName().equals("m$ORIGIN_core"));
         assertTrue(cls.getMethod(2).getMethodSig().getName().equals("m$ORIGIN_D1"));
@@ -232,7 +233,7 @@ public class OriginalCallTest extends DeltaTest {
         model.applyDeltas(new ArrayList<>(Arrays.asList(d1, d2, d3)));
 
         ClassDecl cls = (ClassDecl) findDecl(model, "M", "C");
-        assertEquals(cls.getMethods().toString(), 2, cls.getMethods().getNumChild());
+        assertEquals(2, cls.getMethods().getNumChild(), cls.getMethods().toString());
         assertTrue(cls.getMethod(0).getMethodSig().getName().equals("m"));
         assertTrue(cls.getMethod(1).getMethodSig().getName().equals("m$ORIGIN_D1"));
     }
@@ -260,38 +261,42 @@ public class OriginalCallTest extends DeltaTest {
         model.applyDeltas(new ArrayList<>(Arrays.asList(d1, d2, d3, d4)));
 
         ClassDecl cls = (ClassDecl) findDecl(model, "M", "C");
-        assertEquals(cls.getMethods().toString(), 3, cls.getMethods().getNumChild());
+        assertEquals(3, cls.getMethods().getNumChild(), cls.getMethods().toString());
         assertTrue(cls.getMethod(0).getMethodSig().getName().equals("m"));
         assertTrue(cls.getMethod(1).getMethodSig().getName().equals("m$ORIGIN_D1"));
         assertTrue(cls.getMethod(2).getMethodSig().getName().equals("m$ORIGIN_D2"));
     }
 
-    @Test(expected=DeltaModellingException.class)
+    @Test
     public void originalNotFound() throws DeltaModellingException {
-        Model model = assertParse("module M;"
-            + "class C { }"
-            + "delta D1;"
+        assertThrows(DeltaModellingException.class, () -> {
+            Model model = assertParse("module M;"
+                + "class C { }"
+                + "delta D1;"
 
-            + "modifies class C { modifies Unit m() { original(); } }");
+                + "modifies class C { modifies Unit m() { original(); } }");
 
-        DeltaDecl d1 = findDelta(model, "D1");
+            DeltaDecl d1 = findDelta(model, "D1");
 
-        //Model.resolveOriginalCalls(new ArrayList<DeltaDecl>(Arrays.asList(d1)));
-        model.applyDeltas(new ArrayList<>(Arrays.asList(d1)));
+            //Model.resolveOriginalCalls(new ArrayList<DeltaDecl>(Arrays.asList(d1)));
+            model.applyDeltas(new ArrayList<>(Arrays.asList(d1)));
+        });
     }
 
-    @Test(expected=DeltaModellingException.class)
+    @Test
     public void targetedOriginalNotFound() throws DeltaModellingException {
-        Model model = assertParse("module M;"
-            + "class C { }"
-            + "delta D1;"
-            + "uses M;"
-            + "modifies class C { modifies Unit m() { core.original(); } }");
+        assertThrows(DeltaModellingException.class, () -> {
+            Model model = assertParse("module M;"
+                + "class C { }"
+                + "delta D1;"
+                + "uses M;"
+                + "modifies class C { modifies Unit m() { core.original(); } }");
 
-        DeltaDecl d1 = findDelta(model, "D1");
+            DeltaDecl d1 = findDelta(model, "D1");
 
-        //Model.resolveOriginalCalls(new ArrayList<DeltaDecl>(Arrays.asList(d1)));
-        model.applyDeltas(new ArrayList<>(Arrays.asList(d1)));
+            //Model.resolveOriginalCalls(new ArrayList<DeltaDecl>(Arrays.asList(d1)));
+            model.applyDeltas(new ArrayList<>(Arrays.asList(d1)));
+        });
     }
 
     @Test

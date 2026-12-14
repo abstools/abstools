@@ -7,7 +7,7 @@ package org.abs_models.frontend;
 import static org.abs_models.ABSTest.Config.EXPECT_TYPE_ERROR;
 import static org.abs_models.ABSTest.Config.EXPECT_WARNING;
 import static org.abs_models.ABSTest.Config.TYPE_CHECK;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
 
@@ -182,9 +182,9 @@ public class FrontendTest extends ABSTest {
             msg = l.getFirstWarning().getMsgWithHint(absCode);
         }
 
-        assertEquals(msg, isSet(EXPECT_TYPE_ERROR, config), l.containsErrors());
+        assertEquals(isSet(EXPECT_TYPE_ERROR, config), l.containsErrors(), msg);
         if (isSet(EXPECT_WARNING, config)) {
-            assertEquals(msg, isSet(EXPECT_WARNING, config), l.containsWarnings());
+            assertEquals(isSet(EXPECT_WARNING, config), l.containsWarnings(), msg);
         }
         return l.containsErrors() ? l.getFirstError() : null;
     }

@@ -5,9 +5,9 @@
 package org.abs_models.frontend.analyser;
 
 import static org.hamcrest.CoreMatchers.instanceOf;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.hamcrest.MatcherAssert.assertThat;
 
 import org.abs_models.frontend.FrontendTest;
 import org.abs_models.frontend.ast.ClassDecl;
@@ -27,7 +27,7 @@ import org.abs_models.frontend.ast.VarDecl;
 import org.abs_models.frontend.ast.VarOrFieldDecl;
 import org.abs_models.frontend.ast.VarUse;
 import org.abs_models.frontend.typechecker.KindedName;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class VarResolutionTest extends FrontendTest {
     @Test
@@ -132,7 +132,7 @@ public class VarResolutionTest extends FrontendTest {
 
     static private ModuleDecl getTestModule(Model m) {
         ModuleDecl md = m.lookupModule("UnitTest");
-        assertNotNull("Module UnitTest not found", md);
+        assertNotNull(md, "Module UnitTest not found");
         return md;
     }
 }

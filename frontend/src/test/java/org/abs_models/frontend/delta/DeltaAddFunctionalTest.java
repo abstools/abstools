@@ -5,12 +5,13 @@
 package org.abs_models.frontend.delta;
 
 import static org.hamcrest.CoreMatchers.instanceOf;
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.hamcrest.MatcherAssert.assertThat;
 
 import org.abs_models.frontend.ast.Decl;
 import org.abs_models.frontend.ast.FunctionDecl;
 import org.abs_models.frontend.ast.TypeSynDecl;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import org.abs_models.frontend.ast.DataTypeDecl;
 import org.abs_models.frontend.ast.DeltaDecl;

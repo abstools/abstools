@@ -16,7 +16,7 @@ import java.util.regex.Pattern;
 
 import org.abs_models.ABSTest;
 import org.abs_models.frontend.ast.Model;
-import org.junit.Assert;
+import org.junit.jupiter.api.Assertions;
 
 /**
  * Note that this class doesn't have a nullary constructor and can't be run
@@ -63,10 +63,10 @@ public class MaudeTests extends ABSTest {
         Matcher matcher = patternResult.matcher(maudeOutput);
         if (matcher.find()) {
             String boolValue = matcher.group(1);
-            Assert.assertEquals(expectedResult, boolValue);
+            Assertions.assertEquals(expectedResult, boolValue);
         } else {
             System.err.println(maudeOutput);
-            Assert.fail("Did not find Maude \"testresult\" variable.");
+            Assertions.fail("Did not find Maude \"testresult\" variable.");
         }
     }
 
@@ -94,7 +94,7 @@ public class MaudeTests extends ABSTest {
         pb.directory(interpreterDir);
 
         if (!interpreter.exists()) {
-            Assert.fail(interpreter.getAbsolutePath() + " does not exist!");
+            Assertions.fail(interpreter.getAbsolutePath() + " does not exist!");
         }
         // pb.directory(workingDir);
         pb.redirectErrorStream(true);
@@ -145,7 +145,7 @@ public class MaudeTests extends ABSTest {
         String maudeOutput = getMaudeOutput(generatedMaudeCode);
         Matcher matcher = patternFailure.matcher(maudeOutput);
         if (!matcher.find()) {
-            Assert.fail("Did not find ANY indication of failure...");
+            Assertions.fail("Did not find ANY indication of failure...");
         }
     }
 }

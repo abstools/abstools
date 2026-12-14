@@ -6,16 +6,16 @@ package org.abs_models.backend.common;
 
 import java.io.File;
 
-import org.junit.Assume;
-import org.junit.Ignore;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import org.abs_models.backend.BackendTestDriver;
 import org.abs_models.backend.BackendTestDriver.BackendName;
 
-@RunWith(Parameterized.class)
+@ParameterizedClass(name = "{0}")
+@MethodSource("org.abs_models.backend.common.SemanticTests#drivers")
 public class StmtTests extends SemanticTests {
 
     public StmtTests(BackendTestDriver d) {
@@ -114,7 +114,7 @@ public class StmtTests extends SemanticTests {
     @Test
     public void caseStmtMatchFailure() throws Exception {
         // https://github.com/abstools/abstools/issues/196
-        Assume.assumeFalse("Not implemented on Java backend yet", driver.getBackendName() == BackendName.JAVA);
+        Assumptions.assumeFalse(driver.getBackendName() == BackendName.JAVA, "Not implemented on Java backend yet");
         assertEvalTrue(new File("abssamples/backend/StmtTests/caseStmtMatchFailure.abs"));
      }
 

@@ -4,13 +4,13 @@
  */
 package org.abs_models.frontend.delta;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.abs_models.frontend.analyser.SemanticConditionList;
 import org.abs_models.frontend.ast.Model;
 import org.abs_models.frontend.ast.ProductLine;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class DeltaTrieTest extends DeltaTest {
 

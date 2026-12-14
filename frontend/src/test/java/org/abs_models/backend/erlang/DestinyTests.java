@@ -3,7 +3,7 @@ package org.abs_models.backend.erlang;
 import java.io.File;
 
 import org.abs_models.ABSTest;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class DestinyTests extends ABSTest {
     private final ErlangTestDriver driver = new ErlangTestDriver();

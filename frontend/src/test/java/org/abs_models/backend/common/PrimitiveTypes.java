@@ -5,11 +5,12 @@
 package org.abs_models.backend.common;
 
 import org.abs_models.backend.BackendTestDriver;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.MethodSource;
 
-@RunWith(Parameterized.class)
+@ParameterizedClass(name = "{0}")
+@MethodSource("org.abs_models.backend.common.SemanticTests#drivers")
 public class PrimitiveTypes extends SemanticTests {
 
     public PrimitiveTypes(BackendTestDriver d) {
