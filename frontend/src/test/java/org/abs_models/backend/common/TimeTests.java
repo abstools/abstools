@@ -209,7 +209,6 @@ public class TimeTests extends SemanticTests {
 
     @Test
     public void merge_expression_guards() throws Exception {
-        Assumptions.assumeFalse(driver.getBackendName() == BackendTestDriver.BackendName.JAVA); // remove this line when bug 484 is fixed
         Assumptions.assumeTrue(driver.supportsTimedAbs(), "Only meaningful with Timed ABS support");
         // Checks that expression guards are not evaluted one after
         // the other.
@@ -253,7 +252,6 @@ public class TimeTests extends SemanticTests {
 
     @Test
     public void bug484() throws Exception {
-        Assumptions.assumeFalse(driver.getBackendName() == BackendTestDriver.BackendName.JAVA); // remove this line when bug 484 is fixed
         Assumptions.assumeTrue(driver.supportsTimedAbs(), "Only meaningful with Timed ABS support");
         assertEvalTrue("""
         interface I {
