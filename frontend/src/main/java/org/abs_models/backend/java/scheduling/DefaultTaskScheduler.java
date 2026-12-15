@@ -4,7 +4,6 @@
  */
 package org.abs_models.backend.java.scheduling;
 
-import java.util.LinkedList;
 import java.util.List;
 import java.util.logging.Logger;
 
@@ -18,27 +17,46 @@ import org.abs_models.backend.java.lib.runtime.Task;
 import org.abs_models.backend.java.observing.TaskSchedulerView;
 import org.abs_models.backend.java.observing.TaskView;
 
-/**
- * The default task scheduler class.  Each cog has a `TaskScheduler` instance
- * that it delegates task scheduling to; this is the default class.
- *
- * <p>This class creates an instance of the `SchedulerThread` inner
- * class for each running task.
- */
+
+/// The default task scheduler class.  Each cog has a [TaskScheduler]
+/// instance that it delegates task scheduling to; this class is the
+/// default implementation.
+///
+/// This class creates an instance of the `SchedulerThread` inner
+/// class for each running task.  Access to per-cog data contained in
+/// the outer class is protected via `synchronized` blocks.
 public class DefaultTaskScheduler implements TaskScheduler {
     private static final Logger log = Logging.getLogger(DefaultTaskScheduler.class.getName());
 
-    /**
-     * The currently executing thread.  This field serves as the
-     * cog-wide mutex, ensuring that only one SchedulerThread executes
-     * its task.  All access must be protected by `synchronized`.
-     * Rule: whoever sets this to null must call notifyAll() as well.
-     */
+    /// The currently executing thread.  This field serves as the
+    /// cog-wide mutex, ensuring that only one SchedulerThread executes
+    /// its task.  All access must be protected by `synchronized`.
+    ///
+    /// Modifying this field should be done via the methods
+    /// [SchedulerThread#acquireLock] and
+    /// [SchedulerThread#releaseLockAndSignal].
     private SchedulerThread runningThread;
+    /// The cog that this scheduler runs on.  This is a separate class
+    /// so the Java backend can have different scheduling strategies.
+    /// Each cog has one scheduler.
     private final COG cog;
     private final ABSThreadManager threadManager;
 
     private volatile View view;
+
+    /// The number of threads currently waiting inside
+    /// [SchedulerThread#acquireLock].  Used to determine how many
+    /// wake-ups to wait for in [SchedulerThread#releaseLockAndSignal]
+    /// before returning and calling [COG#notifyEnded] in
+    /// [SchedulerThread#run] (to give each thread a chance to mark
+    /// itself scheduleable and thereby avoid spurious time advance).
+    private int waitingCount = 0;
+    /// Number of woken threads that have not yet checked in during a
+    /// guarded release.
+    private int pendingNotifications = 0;
+    /// True when the thread that just released the lock is waiting
+    /// for woken threads to check in.
+    private boolean waitingForNotifications = false;
 
     public DefaultTaskScheduler(COG cog, ABSThreadManager m) {
         this.cog = cog;
@@ -57,16 +75,15 @@ public class DefaultTaskScheduler implements TaskScheduler {
         Thread.ofVirtual().start(thread);
     }
 
-    /**
-     * The (Java virtual) thread executing one (ABS) task.
-     */
+    /// The Java virtual thread executing one ABS task on this
+    /// cog/scheduler.
     class SchedulerThread extends ABSThread {
-        /** The task being handled by this thread instance. */
+        /// The task being handled by this thread instance.
         private Task<?> myTask;
 
         public Task<?> getTask() { return myTask; }
 
-        public SchedulerThread(Task task) {
+        public SchedulerThread(Task<?> task) {
             super(threadManager);
             Thread.currentThread().setName("ABS Scheduler Thread of " + cog.toString());
             setCOG(cog);
@@ -88,33 +105,45 @@ public class DefaultTaskScheduler implements TaskScheduler {
                 }
             } finally {
                 finished();
-                releaseLockAndSignal();
+                releaseLockAndSignal(true); // note: waits until all tasks of this cog have evaluated their guard
                 cog.notifyEnded(myTask);
                 log.finest(() -> "Task " + myTask + " FINISHED");
             }
         }
 
-        /**
-         * Acquire the scheduler lock: loop until runningThread is
-         * null, then set it to ourselves and return.  If we await on
-         * a guard, we assume we're only called if the guard evaluates
-         * to true (but could be non-monotonic).
-         *
-         * @param g The guard that is waited on
-         */
+        /// Acquire the [DefaultTaskScheduler#runningThread] lock.
+        ///
+        /// `g.await()` should have returned once before calling this
+        /// method.  Inside this method, `g` is only used for
+        /// non-monotonic (i.e., expression) guards.
+        ///
+        /// @param g The guard that is waited on.  If `null`, treat it
+        ///          like an [ABSTrueGuard].
         private void acquireLock(ABSGuard g) {
-            assert myTask == g.getTask() : "Trying to await on a guard that is not from the current task";
+            assert g == null || myTask == g.getTask() : "Trying to await on a guard that is not from the current task";
             if (g == null || g.staysTrue()) {
                 synchronized (DefaultTaskScheduler.this) {
                     log.finest(() -> myTask + " ENTERING ACQUIRE LOOP");
                     while (DefaultTaskScheduler.this.runningThread != null) {
                         // Sleep when someone else is running
+                        DefaultTaskScheduler.this.waitingCount++;
                         try {
                             log.finest(() -> myTask + " WAITING FOR TOKEN");
                             DefaultTaskScheduler.this.wait();
                             log.finest(() -> myTask + " GOT SIGNAL");
+                            // Acknowledge the wake-up to the thread that released the lock.
+                            if (DefaultTaskScheduler.this.pendingNotifications > 0) {
+                                DefaultTaskScheduler.this.pendingNotifications--;
+                                if (DefaultTaskScheduler.this.pendingNotifications == 0
+                                    && DefaultTaskScheduler.this.waitingForNotifications)
+                                {
+                                    DefaultTaskScheduler.this.notifyAll();
+                                }
+                            }
                         } catch (InterruptedException e) {
                             e.printStackTrace();
+                        } finally {
+                            DefaultTaskScheduler.this.waitingCount--;
                         }
                     }
                     DefaultTaskScheduler.this.runningThread = this; // grab lock
@@ -127,12 +156,24 @@ public class DefaultTaskScheduler implements TaskScheduler {
                     // indirectly, this can lead to deadlocks.
                     while (DefaultTaskScheduler.this.runningThread != null || !g.await()) {
                         // Sleep when someone else is running, or g not ready
+                        DefaultTaskScheduler.this.waitingCount++;
                         try {
                             log.finest(() -> myTask + " WAITING FOR TOKEN");
                             DefaultTaskScheduler.this.wait();
                             log.finest(() -> myTask + " GOT SIGNAL");
+                            // Acknowledge the wake-up to the thread that released the lock.
+                            if (DefaultTaskScheduler.this.pendingNotifications > 0) {
+                                DefaultTaskScheduler.this.pendingNotifications--;
+                                if (DefaultTaskScheduler.this.pendingNotifications == 0
+                                    && DefaultTaskScheduler.this.waitingForNotifications)
+                                {
+                                    DefaultTaskScheduler.this.notifyAll();
+                                }
+                            }
                         } catch (InterruptedException e) {
                             e.printStackTrace();
+                        } finally {
+                            DefaultTaskScheduler.this.waitingCount--;
                         }
                     }
                     DefaultTaskScheduler.this.runningThread = this; // grab lock
@@ -141,35 +182,53 @@ public class DefaultTaskScheduler implements TaskScheduler {
             }
         }
 
-        /**
-         * Release the scheduler lock and wake up other waiting
-         * threads.
-         */
-        private void releaseLockAndSignal() {
+        /// Release the scheduler lock and wake up other waiting
+        /// threads.  If necessary (i.e., when task is ending),
+        /// synchronize with other threads on the same cog to avoid
+        /// spurious global clock advance.
+        ///
+        /// @param waitForAcks if true, do not return until other
+        ///        threads have woken up and registered themselves as
+        ///        runnable.
+        private void releaseLockAndSignal(boolean waitForAcks) {
             log.finest(() -> "Task " + myTask + " PREPARING TO RELASE TOKEN");
             synchronized(DefaultTaskScheduler.this) {
                 log.finest(() -> "Task " + myTask + " RELEASING TOKEN");
                 DefaultTaskScheduler.this.runningThread = null;
-                DefaultTaskScheduler.this.notifyAll();
+                if (waitForAcks && DefaultTaskScheduler.this.waitingCount > 0) {
+                    DefaultTaskScheduler.this.pendingNotifications = DefaultTaskScheduler.this.waitingCount;
+                    DefaultTaskScheduler.this.waitingForNotifications = true;
+                    log.finest(() -> "Task " + myTask + " waiting for " + DefaultTaskScheduler.this.pendingNotifications + " woken threads to check in");
+                    DefaultTaskScheduler.this.notifyAll();
+                    while (DefaultTaskScheduler.this.pendingNotifications > 0) {
+                        try {
+                            DefaultTaskScheduler.this.wait();
+                        } catch (InterruptedException e) {
+                            e.printStackTrace();
+                        }
+                    }
+                    DefaultTaskScheduler.this.waitingForNotifications = false;
+                    log.finest(() -> "Task " + myTask + " all woken threads checked in");
+                } else {
+                    DefaultTaskScheduler.this.notifyAll();
+                }
             }
         }
 
-        /**
-         * Release token, wait until guard is true, then acquire token
-         * again.  Slightly complicated by the fact that
-         * ExpressionGuard is non-monotonic and can become false
-         * again...
-         */
+        /// Release token, wait until guard is true, then acquire
+        /// token again.  Slightly complicated by the fact that
+        /// [ExpressionGuard] is non-monotonic and can become false
+        /// again.
         public void suspendTask(ABSGuard g) {
             assert myTask == g.getTask() : "Trying to await on a guard that is not from the current task";
             log.finest(() -> myTask + " on " + g + " SUSPENDING");
-            releaseLockAndSignal();
+            releaseLockAndSignal(false);
             View v = view;
             if (v != null) {
                 v.taskSuspended(myTask.getView(), g);
             }
             log.finest(() -> myTask + " AWAITING " + g);
-            boolean taskReady = g.await(); // Note that this might suspend the thread again
+            g.await(); // Note that this might suspend the thread again
             log.finest(() -> myTask + " " + g + " READY");
             if (v != null)
                 v.taskReady(myTask.getView()); // ignoring non-monitonic tasks here ...
