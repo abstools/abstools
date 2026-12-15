@@ -217,8 +217,14 @@ A ``DomainClass`` annotation can link instances of ABS classes to these Owl clas
                  else "num:ContainsNonPositive"] ①
    class C(Int i) { }
 
+   def List<Object> positives() =
+       builtin(sparql,
+               `PREFIX num: <http://abs-models.org/ns/num#>
+                SELECT ?o WHERE { ?o a num:containsPositive }`);
+
    {
-     Object o1 = new C(-1);  // will be num:ContainsNonPositive
+     Object o1 = new C(1);  // will be num:ContainsPositive
+     List<Object> p = postitives(); // will contain o1
    }
 
 | ① All lifted instances ``x`` of instances of class ``C`` will have
