@@ -1,13 +1,21 @@
 module BackendTest;
 
-[DomainClass: when i > 0 then ":containsPositive" else ":containsNonPositive"]
+// Note: this is the same example as in the manual, but without a
+// domain ontology to link into the model at compile time, we cannot
+// use the domain prefix in the `DomainClass` annotation.
+
+[DomainClass: when i > 0
+   then "http://abs-models.org/ns/num#containsPositive"
+   else "http://abs-models.org/ns/num#containsNonPositive"]
 class C(Int i) { }
 
 def List<Object> positives() =
-    builtin(sparql, "SELECT ?o WHERE { ?o a <:containsPositive> }" );
+    builtin(sparql, `PREFIX num: <http://abs-models.org/ns/num#>
+                     SELECT ?o WHERE { ?o a num:containsPositive }`);
 
 def List<Object> non_positives() =
-    builtin(sparql, "SELECT ?o WHERE { ?o a <:containsNonPositive> }");
+    builtin(sparql, `PREFIX num: <http://abs-models.org/ns/num#>
+                     SELECT ?o WHERE { ?o a num:containsNonPositive }`);
 
 {
     Object o1 = new C(1);
