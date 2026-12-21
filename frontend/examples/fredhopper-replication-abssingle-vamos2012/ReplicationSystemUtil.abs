@@ -77,23 +77,17 @@ def List<A> insertList<A>(List<A> ls, A l, Int i) =
         _ => Cons(head(ls),insertList(tail(ls),l,i-1));
     };
 
-def List<A> take<A>(List<A> ss,Int i) =
+def List<A> take_n<A>(List<A> ss,Int i) =
     case i {
         0 => Nil;
         _ => case ss {
                 Nil => Nil;
-                Cons(x,xs) => Cons(x,take(xs,i-1));
+                Cons(x,xs) => Cons(x,take_n(xs,i-1));
             };
     };
 
 def Set<A> takeSet<A>(Set<A> ss,Int i) =
-    case i {
-        0 => EmptySet;
-        _ => case ss {
-                EmptySet => EmptySet;
-                Insert(x,xs) => Insert(x,takeSet(xs,i-1));
-            };
-    };
+    set(take_n(elements(ss), i));
 
 def Map<A,B> takeMap<A,B>(Map<A,B> mp,Int i) =
     case i {
@@ -102,36 +96,6 @@ def Map<A,B> takeMap<A,B>(Map<A,B> mp,Int i) =
                 EmptyMap => EmptyMap;
                 InsertAssoc(x,xs) => InsertAssoc(x,takeMap(xs,i-1));
             };
-    };
-
-def Set<A> listToSet<A>(List<A> a) =
-    case a {
-        Nil => EmptySet;
-        Cons(x,xs) => Insert(x,listToSet(xs));
-    };
-
-// Function on Maybe
-def A fromJustDefault<A>(Maybe<A> m, A a) =
-    case m { Just(j) => j; Nothing => a; };
-
-// Functions on set of pairs
-def Set<A> fsts<A, B>(Set<Pair<A, B>> ps) =
-  case ps {
-    EmptySet => EmptySet;
-    Insert(x,xs) => Insert(fst(x),fsts(xs));
-  };
-
-def Set<B> snds<A, B>(Set<Pair<A, B>> ps) =
-  case ps {
-    EmptySet => EmptySet;
-    Insert(x,xs) => Insert(snd(x),snds(xs));
-  };
-
-// Functions on set
-def Set<A> union<A>(Set<A> set1, Set<A> set2) =
-    case set1 {
-        EmptySet => set2;
-        Insert(s, ss) => Insert(s, union(ss, remove(set2,s)));
     };
 
 // Functions on data Command
@@ -191,13 +155,6 @@ def Bool subset<A>(Set<A> s, Set<A> t) =
         Insert(x,xs) => contains(s,x) && subset(s,xs);
     };
 
-//
-def Int pow(Int b, Int e) =
-    case e {
-        0 => 1;
-        _ => b * pow(b,e-1);
-    };
-
 
 // String operations
 // c must have length 1 currently
@@ -246,7 +203,7 @@ def Bool filter(String pattern, String text) = isPrefixText(pattern,text);
 // filters a set of strings against some pattern
 def Set<String> filters(String pattern, Set<String> ts) =
     case ts {
-        EmptySet => EmptySet;
+        EmptySet => set[];
         Insert(l,ls) =>
             case filter(pattern,l) {
                 True => Insert(l,filters(pattern,ls));
@@ -287,8 +244,8 @@ def FileSize content(FileContent c) = case c { Content(s) => s; };
 def FileSize fileContent(File f) = content(snd(f));
 
 // partial
-def FileEntry entries(FileContent c) = case c { Entries(fs) => fs; };
-def FileEntry dirContent(Directory f) = entries(snd(f));
+def FileEntry fileEntries(FileContent c) = case c { Entries(fs) => fs; };
+def FileEntry dirContent(Directory f) = fileEntries(snd(f));
 
 def FileId getFileId(Either<File,Directory> f) =
     case f {
@@ -338,21 +295,21 @@ def Set<FileId> getFileIdFromDir(Directory d) =
 
 def Set<FileId> getFileIdFromEntries1(FileEntry fe) =
     case fe {
-        EmptyMap => EmptySet;
+        EmptyMap => set[];
         InsertAssoc(Pair(i,c),fs) =>
             case isFile(c) {
-                True => Insert(i,getFileIdFromEntries1(fs));
-                False => union(getFileIdFromEntries(i,entries(c)),getFileIdFromEntries1(fs));
+                True => insertElement(getFileIdFromEntries1(fs), i);
+                False => union(getFileIdFromEntries(i,fileEntries(c)),getFileIdFromEntries1(fs));
             };
     };
 
 def Set<FileId> getFileIdFromEntries(FileId id, FileEntry fe) =
     case fe {
-        EmptyMap => EmptySet;
+        EmptyMap => set[];
         InsertAssoc(Pair(i,c),fs) =>
             case isFile(c) {
-                True => Insert(makePath(id,i),getFileIdFromEntries(id,fs));
-                False => union(getFileIdFromEntries(makePath(id,i),entries(c)),getFileIdFromEntries(id,fs));
+                True => insertElement(getFileIdFromEntries(id,fs), makePath(id,i));
+                False => union(getFileIdFromEntries(makePath(id,i),fileEntries(c)),getFileIdFromEntries(id,fs));
             };
     };
 

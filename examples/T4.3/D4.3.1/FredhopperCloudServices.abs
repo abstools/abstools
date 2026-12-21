@@ -447,12 +447,6 @@ interface MonitorPlatformService extends PlatformService {
 	Unit alterResource(Id serviceId, Int r);
 }
 
-def List<X> toList<X>(Set<X> s) =
-	case s {
-		EmptySet => Nil;
-		Insert(x, xs) => Cons(x, toList(xs));
-	};
-
 def Maybe<Pair<Config, Int>> lookupService(Map<Config, Int> cs, ServiceType s) =
 	case cs {
 		EmptyMap => Nothing;
@@ -811,7 +805,7 @@ implements MonitorPlatformService {
 	}
 
 	List<Id> getEndPoints() {
-		return toList(keys(endPoints));
+		return elements(keys(endPoints));
 	}
 
 	List<Id> getServiceIds(Id endPoint) {

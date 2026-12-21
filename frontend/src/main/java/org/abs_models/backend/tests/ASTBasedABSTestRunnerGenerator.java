@@ -25,11 +25,13 @@ import org.abs_models.frontend.ast.ClassDecl;
 import org.abs_models.frontend.ast.CompilationUnit;
 import org.abs_models.frontend.ast.DataConstructorExp;
 import org.abs_models.frontend.ast.DataTypeUse;
+import org.abs_models.frontend.ast.FnApp;
 import org.abs_models.frontend.ast.FromImport;
 import org.abs_models.frontend.ast.GetExp;
 import org.abs_models.frontend.ast.Import;
 import org.abs_models.frontend.ast.InterfaceDecl;
 import org.abs_models.frontend.ast.List;
+import org.abs_models.frontend.ast.ListLiteral;
 import org.abs_models.frontend.ast.MainBlock;
 import org.abs_models.frontend.ast.MethodSig;
 import org.abs_models.frontend.ast.Model;
@@ -120,7 +122,7 @@ public class ASTBasedABSTestRunnerGenerator extends AbstractABSTestRunnerGenerat
     private MainBlock generateMainBlockAST(List<Import> list) {
         final MainBlock block = new MainBlock();
 
-        DataConstructorExp empty = new DataConstructorExp("EmptySet", new List<>());
+        FnApp empty = getFnApp("set", new ListLiteral());
         VarDeclStmt futsStatement = getVarDecl(futs, getType("Set", getFutUnitType()), empty);
         block.addStmtNoTransform(futsStatement);
 
@@ -239,7 +241,7 @@ public class ASTBasedABSTestRunnerGenerator extends AbstractABSTestRunnerGenerat
             args.add(new VarUse(dataValue));
         }
         block.addStmtNoTransform(getVAssign(fut, new AsyncCall(new VarUse(objectRef), method.getName(), args)));
-        block.addStmtNoTransform(getVAssign(futs, getFnApp("Insert", new VarUse(fut), new VarUse(futs))));
+        block.addStmtNoTransform(getVAssign(futs, getFnApp("insertElement", new VarUse(futs), new VarUse(fut))));
     }
 
 
