@@ -5,7 +5,7 @@ plugins {
     id 'application'
 
     id 'antlr'
-    id "com.github.spotbugs" version "6.5.13"
+    id "com.github.spotbugs" version "6.5.15"
     id 'com.gradleup.shadow'
     // add jshell support (https://github.com/mrsarm/jshell-plugin):
     // rlwrap ./gradlew --console plain jshell
@@ -44,22 +44,24 @@ dependencies {
     // AST definition and rewriting library
     jastadd2 'org.jastadd:jastadd:2.4.0'
 
+    // for FileUtils.deleteDirectory, FileUtils.copyDirectory
+    implementation("commons-io:commons-io:2.22.0")
     implementation 'org.sat4j:org.sat4j.core:2.3.1'
     implementation 'org.sat4j:org.sat4j.pb:2.3.1'
     implementation 'org.sat4j:org.sat4j.maxsat:2.3.1'
     // Constraint solver for product line analysis
-    implementation 'org.choco-solver:choco-solver:6.0.2'
+    implementation 'org.choco-solver:choco-solver:6.0.5'
     // Rational numbers for the Java backend
     implementation 'org.apfloat:apfloat:1.16.0'
     // SQLite library for the Java backend
-    implementation 'org.xerial:sqlite-jdbc:3.54.1.0'
+    implementation 'org.xerial:sqlite-jdbc:3.55.0.0'
     // Adding a logging backend so Jena doesn't complain
     implementation 'org.slf4j:slf4j-jdk14:2.0.20'
     // JSON library for the Java backend Model API
-    implementation 'com.fasterxml.jackson.core:jackson-databind:2.23.0'
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.23.1'
 
     // Apache Jena, for semantic querying in the Java backend
-    implementation 'org.apache.jena:apache-jena-libs:6.3.0'
+    implementation 'org.apache.jena:apache-jena-libs:6.4.0'
 
     compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
 
@@ -201,6 +203,7 @@ jar {
 }
 
 shadowJar {
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
     mergeServiceFiles() // https://jena.apache.org/documentation/notes/jena-repack.html
 }
 

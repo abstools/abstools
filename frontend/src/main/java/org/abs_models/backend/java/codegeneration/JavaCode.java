@@ -28,6 +28,7 @@ import java.util.jar.JarOutputStream;
 import java.util.jar.Manifest;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import java.util.zip.ZipException;
 
 import javax.tools.DiagnosticCollector;
 import javax.tools.JavaFileObject;
@@ -131,11 +132,11 @@ public class JavaCode {
             if (name.equals(firstPackagePart)) {
                 if (name.equals("Main")) {
                     throw new JavaCodeGenerationException("The Java backend does not support main blocks in " +
-                    		"modules with name 'Main'. Please try to use a different name.");
+                            "modules with name 'Main'. Please try to use a different name.");
                 }
                 throw new JavaCodeGenerationException("The Java backend does not support using the name " +
                       name + " as module name, because it collides with a generated classname. " +
-                      		"Please try to use a different name.");
+                            "Please try to use a different name.");
             }
             File file = new File(packageDir, name + ".java");
             if (file.exists()) {
@@ -260,13 +261,21 @@ public class JavaCode {
                 for (Iterator<JarEntry> it = absfrontend_jar.entries().asIterator(); it.hasNext(); ) {
                     JarEntry entry = it.next();
                     if (!entry.isDirectory()
-                        && !entry.getName().equals("META-INF/MANIFEST.MF")
                         && INCLUDE_PREFIXES.stream().anyMatch(entry.getName()::startsWith))
-                        {
-                            jarOutputStream.putNextEntry(entry);
+                    {
+                        try {
+							jarOutputStream.putNextEntry(entry);
                             absfrontend_jar.getInputStream(entry).transferTo(jarOutputStream);
                             jarOutputStream.closeEntry();
-                        }
+						} catch (ZipException e) {
+                            if (!e.getMessage().startsWith("duplicate entry:")) {
+                                // There are various duplicate entries
+                                // below META_INF/; ignore those.
+                                throw new JavaCodeGenerationException("Could not create jar " + output_jar
+                                                                      + " because " + e.getMessage());
+                            }
+						}
+                    }
                 }
                 Path compiledFilesPath = Paths.get(srcDir.toURI());
                 Files.walk(compiledFilesPath)
