@@ -22,7 +22,7 @@ interface AbsUnitTest {
 [Suite]
 class AbsUnitTestClass implements AbsUnitTest {
 	
-	Set<Pair<Int,Int>> comps = EmptySet;
+	Set<Pair<Int,Int>> comps = set[];
 	ABSAssert aut;
 	
 	{

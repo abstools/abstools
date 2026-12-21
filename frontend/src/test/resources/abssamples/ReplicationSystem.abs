@@ -641,8 +641,6 @@ class Main {
     }
 }
 
-def Set<A> listToSet<A>(List<A> a) = set(a);
-
 
 //ReplicationSystem simulator
 class ReplicationSystem(Map<CheckPoint,Map<FileId,FileContent>> items,
@@ -653,7 +651,7 @@ class ReplicationSystem(Map<CheckPoint,Map<FileId,FileContent>> items,
 
     Unit run() {
         // One SyncServer
-        [Far] SyncServer syncserver = new SyncServerImpl(items,listToSet(schedules),cids);
+        [Far] SyncServer syncserver = new SyncServerImpl(items,set(schedules),cids);
 
         Set<[Far] ClientConnector> syncclients = set[];
         Set<[Far] Tester> testers = set[];
@@ -1209,12 +1207,12 @@ implements ReplicationSnapshot {
             // this will be defined in the deltas
             Pair<FileId,String> it = right(item(schedule));
             ServerReplicationItem item = new local ReplicationFilePattern(fst(it),snd(it),this.db);
-            this.items = Insert(item,this.items);
+            this.items = insertElement(this.items, item);
         }
  if (isLogItem(schedule)) {
             // this will be defined in the deltas
             ServerReplicationItem item = new local ReplicationLogItem(left(item(schedule)),this.db);
-            this.items = Insert(item,this.items);
+            this.items = insertElement(this.items, item);
         }
         */
         }
@@ -1463,19 +1461,6 @@ type ClientId = Int;
 // Java class com.fredhopper.search.fred.Checkpoint
 // For Java method com.fredhopper.replication.server.item.SearchReplicationDirectory.isValid(String, long)
 type CheckPoint = Int;
-
-// Functions on set of pairs
-def Set<A> fsts<A, B>(Set<Pair<A, B>> ps) =
-    case takeMaybe(ps) {
-        Nothing => set[];
-        Just(x) => insertElement(fsts(remove(ps, x)), fst(x));
-    };
-
-def Set<B> snds<A, B>(Set<Pair<A, B>> ps) =
-    case takeMaybe(ps) {
-        Nothing => set[];
-        Just(x) => insertElement(snds(remove(ps, x)), snd(x));
-    };
 
 // Functions on data Command
 def Bool isAppendCommand(Command c) =

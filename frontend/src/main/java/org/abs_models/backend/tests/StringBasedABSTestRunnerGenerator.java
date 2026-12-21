@@ -99,7 +99,7 @@ public class StringBasedABSTestRunnerGenerator extends AbstractABSTestRunnerGene
         TestRunnerScriptBuilder builder = new TestRunnerScriptBuilder();
         builder.increaseIndent();
         Set<Type> paramNames = new HashSet<>();
-        builder.append("Set<Fut<Unit>> ").append(futs).append(" = EmptySet;").newLine();
+        builder.append("Set<Fut<Unit>> ").append(futs).append(" = set[];").newLine();
         builder.append("Fut<Unit> ").append(fut).append(";").newLine();
         for (InterfaceDecl key : tests.keySet()) {
             builder.append("//Test cases for ").append(key.getType().getQualifiedName()).newLine();
@@ -229,7 +229,7 @@ public class StringBasedABSTestRunnerGenerator extends AbstractABSTestRunnerGene
         } else {
             main.append("();").newLine(); // no parameter
         }
-        main.append(futs).append("= Insert(").append(fut).append(",").append(futs).append(");").newLine();
+        main.append(futs).append("= insertElement(").append(futs).append(",").append(fut).append(");").newLine();
     }
 
     /**

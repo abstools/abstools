@@ -20,7 +20,6 @@ import org.abs_models.frontend.analyser.SemanticError;
 import org.abs_models.frontend.analyser.SemanticWarning;
 import org.abs_models.frontend.analyser.TypeError;
 import org.abs_models.frontend.ast.*;
-import org.abs_models.backend.java.observing.GraphObserver;
 import org.abs_models.frontend.parser.Main;
 import org.abs_models.frontend.mtvl.ChocoSolver;
 import org.apache.jena.query.Query;
@@ -34,10 +33,7 @@ public class TypeCheckerHelper {
     // their module (used in DataConstructorExp.typeCheck() defined in
     // TypeChecker.jadd)
     public static Set<String> deprecatedConstructors
-        = Set.of("ABS.StdLib.Set", "ABS.StdLib.EmptySet", "ABS.StdLib.Insert",
-                          "ABS.StdLib.Map", "ABS.StdLib.EmptyMap", "ABS.StdLib.InsertAssoc");
-
-
+        = Set.of("ABS.StdLib.Map", "ABS.StdLib.EmptyMap", "ABS.StdLib.InsertAssoc");
 
     public static void typeCheck(ConstructorPattern p, SemanticConditionList e, Type t) {
         DataConstructor c = p.getDataConstructor();

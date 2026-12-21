@@ -26,7 +26,7 @@ export Pair, fst, snd;
 export Triple, fstT, sndT, trdT, trd;
 
 // Sets
-export Set, EmptySet, Insert, set; //TODO: don't export EmptySet, Insert
+export Set, set;
 
 export contains, emptySet, size, elements, union, intersection, difference,
   isSubset, insertElement, remove, take, takeMaybe, hasNext, next;
@@ -200,8 +200,7 @@ def C trd<A, B, C>(Triple<A, B, C> t) = case t {
 
 // Sets are currently implemented as sorted lists (any implementation
 // must yield the same structure regardless of insertion order so that
-// set equality via == is preserved).  Using the Insert_ constructor
-// directly is strongly discouraged.
+// set equality via == is preserved).
 data Set<A> = EmptySet | Insert(A, Set<A>);
 
 // set constructor helper

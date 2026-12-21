@@ -14,6 +14,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Changed
 
+- The constructors of the `Set` datatype (`EmptySet`, `Insert`) are
+  not visible anymore: sets keep their elements in a sorted list so
+  that two sets can be compared via `==`.  Manually adding elements
+  via the `Insert` constructor breaks set comparison and can also
+  cause the `contains` function to return incorrect results, among
+  other problems.  Programs that iterated over sets should work on a
+  list of the set's elements instead.
+
 - `await` over multiple guards now coalesces and reorders its guards.
   - All duration guards are merged into one: `duration(2, 4) &
     duration(1, 5)` becomes `duration(2, 5)`.

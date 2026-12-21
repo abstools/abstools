@@ -464,7 +464,7 @@ uses RS;
                 if (isFile(ce)) {
                     this.compareFile(file(id,content(ce)),file(id,content(ca)));
                 } else {
-                    this.compareDir(dir(id,entries(ce)),dir(id,entries(ca)));
+                    this.compareDir(dir(id,fileEntries(ce)),dir(id,fileEntries(ca)));
                 }
             }
 
@@ -483,7 +483,7 @@ uses RS;
                         this.compareFile(file(id,content(ce)),file(id,content(ca)));
                     }
                 } else {
-                    this.compareDir1(pattern,dir(id,entries(ce)),dir(id,entries(ca)));
+                    this.compareDir1(pattern,dir(id,fileEntries(ce)),dir(id,fileEntries(ca)));
                 }
             }
         }
@@ -1271,7 +1271,7 @@ uses RS;
 
         Unit run() {
             // One SyncServer
-            [Far] SyncServer syncserver = new SyncServerImpl(items,listToSet(schedules),cids);
+            [Far] SyncServer syncserver = new SyncServerImpl(items,set(schedules),cids);
 
             Set<[Far] ClientConnector> syncclients = EmptySet;
 
@@ -1357,7 +1357,7 @@ delta DD(Int s);
     modifies class RSMain {
         modifies List<Schedule> getSchedules() {
             List<Schedule> ss = RD.original();
-            return take(ss,s);
+            return take_n(ss,s);
         }
     }
 
@@ -1366,7 +1366,7 @@ delta FD(Int f);
     modifies class RSMain {
         modifies List<Schedule> getSchedules() {
             List<Schedule> ss = RD.original();
-            return concatenate(ss,take(this.file,f));
+            return concatenate(ss,take_n(this.file,f));
         }
     }
 
@@ -1385,7 +1385,7 @@ delta JD(Int l);
     modifies class RSMain {
         modifies List<Schedule> getSchedules() {
             List<Schedule> ss = RD.original();
-            return concatenate(ss,take(this.log,l));
+            return concatenate(ss,take_n(this.log,l));
         }
 
     }
